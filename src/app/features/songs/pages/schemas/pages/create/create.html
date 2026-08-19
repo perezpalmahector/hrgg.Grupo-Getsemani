@@ -12,7 +12,9 @@
       <span></span>
     </div>
 
-    <h1>Crear esquema</h1>
+    <h1>
+      {{ isEditMode() ? 'Modificar esquema' : 'Crear esquema' }}
+    </h1>
 
     <div class="ornament">
       <span></span>
@@ -243,7 +245,15 @@
     </button>
 
     <button type="button" class="save-button" [disabled]="saving()" (click)="save()">
-      {{ saving() ? 'Guardando...' : 'Guardar esquema' }}
+      {{
+        saving()
+          ? isEditMode()
+            ? 'Modificando...'
+            : 'Guardando...'
+          : isEditMode()
+            ? 'Guardar cambios'
+            : 'Guardar esquema'
+      }}
     </button>
   </div>
 </div>

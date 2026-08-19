@@ -31,15 +31,12 @@ interface NormalSchema {
 }
 
 type SchemaItem = NormalSchema | CustomSchema;
-
 type SchemaSong = NormalSchemaSong | CustomSchemaSong;
 
 @Component({
   selector: 'app-list',
   standalone: true,
-
   imports: [RouterLink],
-
   templateUrl: './list.html',
   styleUrl: './list.scss',
 })
@@ -90,7 +87,6 @@ export class List implements OnInit {
 
   private loadSchemas(): void {
     this.loading.set(true);
-
     this.errorMessage.set('');
 
     this.http.get<NormalSchema[]>('/assets/data/list-schemas.json').subscribe({
@@ -99,10 +95,6 @@ export class List implements OnInit {
 
         const customSchemas = this.customSchemaService.getAll();
 
-        /*
-         * Primero los esquemas originales y después
-         * los creados por el usuario.
-         */
         const allSchemas: SchemaItem[] = [...normalSchemas, ...customSchemas];
 
         this.schemas.set(allSchemas);
@@ -133,11 +125,51 @@ export class List implements OnInit {
   }
 
   /* =========================================================
-     CREAR ESQUEMA
+     CREAR
   ========================================================= */
 
   createSchema(): void {
     this.router.navigate(['/esquemas/createschema']);
+  }
+
+  /* =========================================================
+     MODIFICAR PERSONALIZADO
+  ========================================================= */
+
+  editSchema(schema: CustomSchema, event?: Event): void {
+    event?.stopPropagation();
+
+    this.router.navigate(['/esquemas/createschema'], {
+      queryParams: {
+        edit: schema.id,
+      },
+    });
+  }
+
+  /* =========================================================
+     ELIMINAR PERSONALIZADO
+  ========================================================= */
+
+  deleteSchema(schema: CustomSchema, event?: Event): void {
+    event?.stopPropagation();
+
+    const confirmed = window.confirm(
+      `¿Deseas eliminar el esquema "${this.getSchemaName(schema)}"?`,
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.customSchemaService.remove(schema.id);
+
+    this.expandedSchemas.update((current) => {
+      const updated = new Set(current);
+      updated.delete(schema.slugPlayList);
+      return updated;
+    });
+
+    this.loadSchemas();
   }
 
   /* =========================================================
@@ -171,7 +203,6 @@ export class List implements OnInit {
 
     if (!normalizedSearch) {
       this.filteredSchemas.set(schemas);
-
       return;
     }
 
@@ -260,7 +291,7 @@ export class List implements OnInit {
   }
 
   /* =========================================================
-     MOSTRAR / OCULTAR
+     MOSTRAR / OCULTAR CANTOS
   ========================================================= */
 
   toggleSongs(slugPlayList: string, event?: Event): void {
@@ -286,21 +317,44 @@ export class List implements OnInit {
   }
 
   /* =========================================================
+     CONVERTIR ESQUEMA PERSONALIZADO
+     PARA LOS SERVICIOS PDF / WORD
+  ========================================================= */
+
+  private prepareExportSchema(schema: SchemaItem): NormalSchema {
+    return {
+      playId: this.isUserSchema(schema) ? 0 : schema.playId,
+
+      slugPlayList: this.getSchemaSlug(schema),
+
+      name: this.getSchemaName(schema),
+
+      description: 'description' in schema ? schema.description : undefined,
+
+      songs: this.getSongs(schema).map((song) => ({
+        id: song.id,
+        slug: song.slug,
+        name: song.name,
+        authors: Array.isArray(song.authors)
+          ? song.authors.map((author) => ({
+              name: author?.name ?? '',
+            }))
+          : [],
+      })),
+    };
+  }
+
+  /* =========================================================
      PDF
   ========================================================= */
 
   async generateSchemaPdf(schema: SchemaItem, event?: Event): Promise<void> {
     event?.stopPropagation();
 
-    if (!this.isNormalSchema(schema)) {
-      return;
-    }
-
     const slug = this.getSchemaSlug(schema);
 
     if (!slug) {
       console.warn('El esquema no tiene slugPlayList.');
-
       return;
     }
 
@@ -308,10 +362,17 @@ export class List implements OnInit {
       return;
     }
 
+    if (!this.getSongs(schema).length) {
+      console.warn('El esquema no contiene cantos.');
+      return;
+    }
+
     this.generatingPdf.set(slug);
 
     try {
-      await this.schemaPdfService.generateSchemaPdf(schema);
+      const exportSchema = this.prepareExportSchema(schema);
+
+      await this.schemaPdfService.generateSchemaPdf(exportSchema);
     } catch (error: unknown) {
       console.error('Error generando PDF:', error);
     } finally {
@@ -326,15 +387,10 @@ export class List implements OnInit {
   async generateSchemaWord(schema: SchemaItem, event?: Event): Promise<void> {
     event?.stopPropagation();
 
-    if (!this.isNormalSchema(schema)) {
-      return;
-    }
-
     const slug = this.getSchemaSlug(schema);
 
     if (!slug) {
       console.warn('El esquema no tiene slugPlayList.');
-
       return;
     }
 
@@ -342,10 +398,17 @@ export class List implements OnInit {
       return;
     }
 
+    if (!this.getSongs(schema).length) {
+      console.warn('El esquema no contiene cantos.');
+      return;
+    }
+
     this.generatingWord.set(slug);
 
     try {
-      await this.schemaWordService.generateSchemaWord(schema);
+      const exportSchema = this.prepareExportSchema(schema);
+
+      await this.schemaWordService.generateSchemaWord(exportSchema);
     } catch (error: unknown) {
       console.error('Error generando Word:', error);
     } finally {

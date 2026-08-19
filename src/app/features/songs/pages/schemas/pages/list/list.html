@@ -126,7 +126,7 @@
                   {{ getSongCount(schema) === 1 ? 'canto' : 'cantos' }}
                 </span>
 
-                <span class="separator">•</span>
+                <span class="separator"> • </span>
 
                 <span>
                   {{ getSchemaType(schema) }}
@@ -134,44 +134,67 @@
               </div>
 
               <!-- =========================================
-                   EXPORTAR
+                   ACCIONES PERSONALIZADOS
               ========================================== -->
 
-              @if (isNormalSchema(schema)) {
-                <div class="schema-export-buttons">
+              @if (isUserSchema(schema)) {
+                <div class="custom-actions">
                   <button
                     type="button"
-                    class="export-button pdf-button"
-                    (click)="generateSchemaPdf(schema, $event)"
-                    [disabled]="
-                      generatingPdf() === getSchemaSlug(schema) ||
-                      generatingWord() === getSchemaSlug(schema)
-                    "
+                    class="custom-action-button edit-button"
+                    (click)="editSchema(schema, $event)"
                   >
-                    @if (generatingPdf() === getSchemaSlug(schema)) {
-                      <span>Generando...</span>
-                    } @else {
-                      <span>Generar PDF</span>
-                    }
+                    Modificar
                   </button>
 
                   <button
                     type="button"
-                    class="export-button word-button"
-                    (click)="generateSchemaWord(schema, $event)"
-                    [disabled]="
-                      generatingPdf() === getSchemaSlug(schema) ||
-                      generatingWord() === getSchemaSlug(schema)
-                    "
+                    class="custom-action-button delete-button"
+                    (click)="deleteSchema(schema, $event)"
                   >
-                    @if (generatingWord() === getSchemaSlug(schema)) {
-                      <span>Generando...</span>
-                    } @else {
-                      <span>Generar Word</span>
-                    }
+                    Eliminar
                   </button>
                 </div>
               }
+
+              <!-- =========================================
+                   EXPORTAR PDF / WORD
+                   TODOS LOS ESQUEMAS
+              ========================================== -->
+
+              <div class="schema-export-buttons">
+                <button
+                  type="button"
+                  class="export-button pdf-button"
+                  (click)="generateSchemaPdf(schema, $event)"
+                  [disabled]="
+                    generatingPdf() === getSchemaSlug(schema) ||
+                    generatingWord() === getSchemaSlug(schema)
+                  "
+                >
+                  @if (generatingPdf() === getSchemaSlug(schema)) {
+                    <span>Generando...</span>
+                  } @else {
+                    <span>Generar PDF</span>
+                  }
+                </button>
+
+                <button
+                  type="button"
+                  class="export-button word-button"
+                  (click)="generateSchemaWord(schema, $event)"
+                  [disabled]="
+                    generatingPdf() === getSchemaSlug(schema) ||
+                    generatingWord() === getSchemaSlug(schema)
+                  "
+                >
+                  @if (generatingWord() === getSchemaSlug(schema)) {
+                    <span>Generando...</span>
+                  } @else {
+                    <span>Generar Word</span>
+                  }
+                </button>
+              </div>
             </div>
           </div>
 
@@ -198,6 +221,7 @@
 
           <!-- =============================================
                CANTOS
+               SOLO SE MUESTRAN AL EXPANDIR
           ============================================== -->
 
           @if (isSongsExpanded(getSchemaSlug(schema))) {

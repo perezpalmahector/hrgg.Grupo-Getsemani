@@ -1,7 +1,6 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
-
 import { HttpClient } from '@angular/common/http';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import {
   CustomSchema,
@@ -58,6 +57,16 @@ export class Create implements OnInit {
   errorMessage = signal('');
 
   successMessage = signal('');
+
+  /**
+   * Indica si estamos creando o modificando.
+   */
+  isEditMode = signal(false);
+
+  /**
+   * ID del esquema que se está modificando.
+   */
+  private editId = '';
 
   liturgicalCategories = [
     'Entrada',
@@ -131,6 +140,7 @@ export class Create implements OnInit {
   constructor(
     private readonly http: HttpClient,
     private readonly router: Router,
+    private readonly route: ActivatedRoute,
     private readonly customSchemaService: CustomSchemaService,
   ) {}
 
@@ -144,9 +154,17 @@ export class Create implements OnInit {
 
     this.http.get<Song[]>('/assets/data/list-songs-detail.json').subscribe({
       next: (songs) => {
-        this.songs.set(Array.isArray(songs) ? songs : []);
+        const availableSongs = Array.isArray(songs) ? songs : [];
 
+        this.songs.set(availableSongs);
         this.loading.set(false);
+
+        /*
+         * IMPORTANTE:
+         * Primero cargamos el catálogo de cantos.
+         * Después cargamos el esquema si estamos editando.
+         */
+        this.loadEditSchema(availableSongs);
       },
 
       error: (error: unknown) => {
@@ -158,6 +176,66 @@ export class Create implements OnInit {
         this.errorMessage.set('No fue posible cargar los cantos.');
       },
     });
+  }
+
+  /**
+   * Detecta ?edit=ID y carga el esquema guardado.
+   */
+  private loadEditSchema(availableSongs: Song[]): void {
+    const editId = this.route.snapshot.queryParamMap.get('edit');
+
+    if (!editId) {
+      this.isEditMode.set(false);
+      return;
+    }
+
+    this.editId = editId;
+    this.isEditMode.set(true);
+
+    const schema = this.customSchemaService.getById(editId);
+
+    if (!schema) {
+      console.error(`No se encontró el esquema personalizado: ${editId}`);
+
+      this.errorMessage.set('No se encontró el esquema que intentas modificar.');
+
+      return;
+    }
+
+    /*
+     * Cargar nombre.
+     */
+    this.name.set(schema.name);
+
+    /*
+     * Reconstruir la selección utilizando
+     * el catálogo completo de cantos.
+     *
+     * Se respeta exactamente el orden guardado
+     * en schema.songs.
+     */
+    const restoredSongs: Song[] = [];
+
+    const orderedSchemaSongs = [...schema.songs].sort((a, b) => a.order - b.order);
+
+    for (const schemaSong of orderedSchemaSongs) {
+      const song = availableSongs.find(
+        (availableSong) =>
+          availableSong.slug === schemaSong.slug || availableSong.id === schemaSong.id,
+      );
+
+      if (song) {
+        restoredSongs.push(song);
+      } else {
+        /*
+         * Si un canto ya no existe en el catálogo,
+         * no rompemos la edición completa.
+         */
+        console.warn(`No se encontró el canto del esquema: ${schemaSong.slug}`);
+      }
+    }
+
+    this.selectedSongs.set(restoredSongs);
   }
 
   onNameInput(event: Event): void {
@@ -257,17 +335,15 @@ export class Create implements OnInit {
 
     if (!schemaName) {
       this.errorMessage.set('Escribe un nombre para el esquema.');
-
       return;
     }
 
     if (!this.selectedSongs().length) {
       this.errorMessage.set('Selecciona al menos un canto.');
-
       return;
     }
 
-    const slug = this.createSlug(schemaName);
+    this.saving.set(true);
 
     const schemaSongs: CustomSchemaSong[] = this.selectedSongs().map((song, index) => ({
       id: song.id,
@@ -279,6 +355,56 @@ export class Create implements OnInit {
       })),
     }));
 
+    /*
+     * ==========================================
+     * MODIFICAR
+     * ==========================================
+     *
+     * Conservamos el mismo ID y slug del esquema.
+     */
+    if (this.isEditMode()) {
+      const existingSchema = this.customSchemaService.getById(this.editId);
+
+      if (!existingSchema) {
+        this.saving.set(false);
+        this.errorMessage.set('No se encontró el esquema que intentas modificar.');
+        return;
+      }
+
+      const updatedSchema: CustomSchema = {
+        ...existingSchema,
+        name: schemaName,
+        songs: schemaSongs,
+      };
+
+      try {
+        this.customSchemaService.update(updatedSchema);
+
+        this.successMessage.set('Esquema modificado correctamente.');
+
+        this.saving.set(false);
+
+        setTimeout(() => {
+          this.router.navigate(['/esquemas']);
+        }, 900);
+      } catch (error: unknown) {
+        console.error('Error modificando el esquema:', error);
+
+        this.saving.set(false);
+        this.errorMessage.set('No fue posible modificar el esquema.');
+      }
+
+      return;
+    }
+
+    /*
+     * ==========================================
+     * CREAR NUEVO
+     * ==========================================
+     */
+
+    const slug = this.createSlug(schemaName);
+
     const schema: CustomSchema = {
       id: crypto.randomUUID(),
       slugPlayList: slug,
@@ -287,8 +413,6 @@ export class Create implements OnInit {
       songs: schemaSongs,
       isCustom: true,
     };
-
-    this.saving.set(true);
 
     try {
       this.customSchemaService.add(schema);

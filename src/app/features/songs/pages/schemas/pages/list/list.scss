@@ -1,10 +1,7 @@
 .schemas-page {
   min-height: 100vh;
-
   padding: 120px 20px 60px;
-
   background: linear-gradient(180deg, #faf7f0 0%, #ffffff 50%);
-
   box-sizing: border-box;
 }
 
@@ -14,87 +11,62 @@
 
 .schemas-header {
   max-width: 850px;
-
   margin: 0 auto 35px;
-
   text-align: center;
 }
 
 .section-label {
   display: flex;
-
   align-items: center;
   justify-content: center;
-
   gap: 16px;
-
   margin-bottom: 18px;
 }
 
 .section-label span {
   width: 50px;
   height: 1px;
-
   background: #b8892e;
 }
 
 .section-label p {
   margin: 0;
-
   color: #806020;
-
   font-size: 13px;
-
   letter-spacing: 5px;
-
   font-weight: 600;
 }
 
 .schemas-header h1 {
   margin: 0;
-
   color: #17263a;
-
   font-family: Georgia, 'Times New Roman', serif;
-
   font-size: clamp(38px, 5vw, 52px);
-
   font-weight: 400;
-
   letter-spacing: 4px;
 }
 
 .ornament {
   display: flex;
-
   align-items: center;
   justify-content: center;
-
   gap: 12px;
-
   margin: 20px 0;
-
   color: #b8892e;
 }
 
 .ornament span {
   width: 70px;
   height: 1px;
-
   background: #b8892e;
 }
 
 .description {
   max-width: 650px;
-
   margin: auto;
-
   color: #666;
-
   font-family: Georgia, 'Times New Roman', serif;
-
   font-size: 17px;
-
   line-height: 1.65;
 }
 
@@ -104,31 +76,20 @@
 
 .search-box {
   width: 100%;
-
   max-width: 600px;
-
   margin: 0 auto 20px;
 }
 
 .search-box input {
   width: 100%;
-
   box-sizing: border-box;
-
   padding: 13px 20px;
-
   border: 1px solid #d8c58a;
-
   border-radius: 30px;
-
   outline: none;
-
   background: #fff;
-
   color: #333;
-
   font-size: 15px;
-
   transition:
     border-color 0.25s ease,
     box-shadow 0.25s ease;
@@ -140,7 +101,6 @@
 
 .search-box input:focus {
   border-color: #b8892e;
-
   box-shadow: 0 0 0 3px rgba(184, 137, 46, 0.1);
 }
 
@@ -150,42 +110,26 @@
 
 .actions {
   width: 100%;
-
   max-width: 1100px;
-
   margin: 0 auto 20px;
-
   display: flex;
-
   justify-content: flex-end;
 }
 
 .create-button {
   display: inline-flex;
-
   align-items: center;
   justify-content: center;
-
   gap: 9px;
-
   min-height: 44px;
-
   padding: 11px 22px;
-
   border: 0;
-
   border-radius: 25px;
-
   background: #b8892e;
-
   color: #fff;
-
   font-size: 15px;
-
   font-weight: 500;
-
   cursor: pointer;
-
   transition:
     background 0.2s ease,
     transform 0.2s ease,
@@ -194,15 +138,12 @@
 
 .create-button:hover {
   background: #8f681f;
-
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
-
   transform: translateY(-1px);
 }
 
 .plus {
   font-size: 21px;
-
   line-height: 1;
 }
 
@@ -212,13 +153,9 @@
 
 .total {
   width: 100%;
-
   max-width: 1100px;
-
   margin: 0 auto 18px;
-
   color: #777;
-
   font-size: 14px;
 }
 
@@ -228,29 +165,19 @@
 
 .state-message {
   width: 100%;
-
   max-width: 1000px;
-
   margin: 30px auto;
-
   padding: 25px;
-
   box-sizing: border-box;
-
   text-align: center;
-
   color: #666;
-
   background: #fff;
-
   border-radius: 12px;
-
   border: 1px solid rgba(184, 137, 46, 0.2);
 }
 
 .state-message.warning {
   color: #806020;
-
   background: #fffaf0;
 }
 
@@ -260,17 +187,11 @@
 
 .schemas-grid {
   width: 100%;
-
   max-width: 1100px;
-
   margin: 0 auto;
-
   display: grid;
-
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-
   gap: 20px;
-
   align-items: start;
 }
 
@@ -280,27 +201,16 @@
 
 .schema-card {
   display: flex;
-
   flex-direction: column;
-
   align-self: start;
-
   height: fit-content;
-
   min-height: 0;
-
   box-sizing: border-box;
-
   background: #fff;
-
   border: 1px solid rgba(184, 137, 46, 0.22);
-
   border-radius: 14px;
-
   overflow: hidden;
-
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.055);
-
   transition:
     transform 0.25s ease,
     box-shadow 0.25s ease,
@@ -309,9 +219,7 @@
 
 .schema-card:hover {
   transform: translateY(-3px);
-
   border-color: rgba(184, 137, 46, 0.4);
-
   box-shadow: 0 14px 35px rgba(0, 0, 0, 0.09);
 }
 
@@ -325,23 +233,16 @@
 
 .schema-card-header {
   display: flex;
-
   align-items: flex-start;
-
   gap: 14px;
-
   padding: 17px 18px;
-
   background: linear-gradient(135deg, #fffdf8, #faf5e9);
-
   border-bottom: 1px solid rgba(184, 137, 46, 0.14);
-
   box-sizing: border-box;
 }
 
 .schema-title {
   min-width: 0;
-
   flex: 1;
 }
 
@@ -356,37 +257,25 @@
 .custom-badge,
 .normal-badge {
   display: inline-flex;
-
   align-items: center;
-
   min-height: 22px;
-
   padding: 3px 9px;
-
   box-sizing: border-box;
-
   border-radius: 20px;
-
   font-size: 10px;
-
   font-weight: 600;
-
   letter-spacing: 0.3px;
 }
 
 .custom-badge {
   background: rgba(184, 137, 46, 0.12);
-
   border: 1px solid rgba(184, 137, 46, 0.3);
-
   color: #806020;
 }
 
 .normal-badge {
   background: #f5f5f5;
-
   border: 1px solid #ddd;
-
   color: #666;
 }
 
@@ -396,37 +285,21 @@
 
 .schema-slug {
   display: inline-block;
-
   max-width: 100%;
-
   box-sizing: border-box;
-
   padding: 6px 10px;
-
   margin-bottom: 7px;
-
   border-radius: 6px;
-
   background: #b8892e;
-
   color: #fff;
-
   font-family: Arial, Helvetica, sans-serif;
-
   font-size: 11px;
-
   font-weight: 700;
-
   line-height: 1.2;
-
   white-space: nowrap;
-
   overflow: hidden;
-
   text-overflow: ellipsis;
-
   vertical-align: top;
-
   box-shadow: 0 3px 8px rgba(184, 137, 46, 0.18);
 }
 
@@ -436,31 +309,18 @@
 
 .schema-link {
   display: block;
-
   width: 100%;
-
   padding: 0;
-
   border: 0;
-
   background: transparent;
-
   text-align: left;
-
   color: #17263a;
-
   font-family: Georgia, 'Times New Roman', serif;
-
   font-size: 18px;
-
   line-height: 1.3;
-
   font-weight: 600;
-
   cursor: pointer;
-
   transition: color 0.2s;
-
   overflow-wrap: break-word;
 }
 
@@ -472,64 +332,114 @@
    INFORMACIÓN
 ========================================================= */
 
-.song-count {
-  margin: 5px 0 0;
-
+.schema-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
   color: #8a8a8a;
-
   font-size: 12px;
 }
 
-.info-separator {
-  margin: 0 5px;
+.song-count {
+  color: #8a8a8a;
+}
 
+.separator {
   color: #b8892e;
 }
 
 /* =========================================================
+   ACCIONES PERSONALIZADOS
+========================================================= */
+
+.custom-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.custom-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 6px 11px;
+  border-radius: 6px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+.custom-action-button:hover {
+  transform: translateY(-1px);
+}
+
+.edit-button {
+  color: #806020;
+  border: 1px solid rgba(184, 137, 46, 0.4);
+  background: #fffaf0;
+}
+
+.edit-button:hover {
+  color: #fff;
+  background: #b8892e;
+  border-color: #b8892e;
+  box-shadow: 0 4px 10px rgba(184, 137, 46, 0.2);
+}
+
+.delete-button {
+  color: #a33b32;
+  border: 1px solid rgba(163, 59, 50, 0.3);
+  background: #fff7f6;
+}
+
+.delete-button:hover {
+  color: #fff;
+  background: #a33b32;
+  border-color: #a33b32;
+  box-shadow: 0 4px 10px rgba(163, 59, 50, 0.18);
+}
+
+/* =========================================================
    EXPORTAR
+   DISPONIBLE PARA NORMALES Y PERSONALIZADOS
 ========================================================= */
 
 .schema-export-buttons {
   display: flex;
-
   align-items: center;
-
   flex-wrap: wrap;
-
   gap: 7px;
-
   margin-top: 9px;
 }
 
 .export-button {
   display: inline-flex;
-
   align-items: center;
   justify-content: center;
-
   min-height: 28px;
-
   padding: 6px 11px;
-
   border-radius: 6px;
-
   border: 1px solid transparent;
-
   background: #fff;
-
   font-family: Arial, Helvetica, sans-serif;
-
   font-size: 10px;
-
   font-weight: 700;
-
   line-height: 1;
-
   white-space: nowrap;
-
   cursor: pointer;
-
   transition:
     background 0.2s ease,
     color 0.2s ease,
@@ -549,51 +459,38 @@
 
 .export-button:focus-visible {
   outline: none;
-
   box-shadow: 0 0 0 3px rgba(184, 137, 46, 0.15);
 }
 
 .export-button:disabled {
   cursor: wait;
-
   opacity: 0.55;
-
   transform: none;
 }
 
 .pdf-button {
   color: #9a7321;
-
   border-color: rgba(184, 137, 46, 0.45);
-
   background: #fffaf0;
 }
 
 .pdf-button:hover:not(:disabled) {
   color: #fff;
-
   background: #b8892e;
-
   border-color: #b8892e;
-
   box-shadow: 0 4px 10px rgba(184, 137, 46, 0.2);
 }
 
 .word-button {
   color: #2457a6;
-
   border-color: rgba(36, 87, 166, 0.3);
-
   background: #f5f8ff;
 }
 
 .word-button:hover:not(:disabled) {
   color: #fff;
-
   background: #2457a6;
-
   border-color: #2457a6;
-
   box-shadow: 0 4px 10px rgba(36, 87, 166, 0.2);
 }
 
@@ -603,40 +500,25 @@
 
 .schema-toggle {
   display: flex;
-
   justify-content: flex-end;
-
   padding: 8px 18px;
-
   background: #fff;
-
   border-bottom: 1px solid #f0eee9;
-
   box-sizing: border-box;
 }
 
 .toggle-button {
   display: inline-flex;
-
   align-items: center;
   justify-content: center;
-
   gap: 7px;
-
   padding: 5px 0;
-
   border: 0;
-
   background: transparent;
-
   color: #9a7321;
-
   font-size: 12px;
-
   font-weight: 600;
-
   cursor: pointer;
-
   transition: color 0.2s;
 }
 
@@ -646,9 +528,7 @@
 
 .toggle-icon {
   display: inline-block;
-
   font-size: 9px;
-
   transition: transform 0.25s ease;
 }
 
@@ -662,28 +542,20 @@
 
 .song-list {
   padding: 6px 18px;
-
   background: #fff;
-
   box-sizing: border-box;
 }
 
 .song-row {
   display: grid;
-
   grid-template-columns:
     25px
     minmax(0, 1fr)
     minmax(0, 0.8fr);
-
   align-items: center;
-
   gap: 10px;
-
   min-height: 32px;
-
   border-bottom: 1px solid #f0eee9;
-
   box-sizing: border-box;
 }
 
@@ -693,42 +565,35 @@
 
 .song-order {
   color: #b8892e;
-
   font-size: 12px;
-
   font-weight: 700;
-
   text-align: center;
 }
 
 .song-name {
   min-width: 0;
-
   color: #333;
-
   font-size: 12.5px;
-
   font-weight: 600;
-
   overflow: hidden;
-
   text-overflow: ellipsis;
-
   white-space: nowrap;
 }
 
 .song-author {
   min-width: 0;
-
   color: #888;
-
   font-size: 11px;
-
   overflow: hidden;
-
   text-overflow: ellipsis;
-
   white-space: nowrap;
+}
+
+.empty-songs {
+  padding: 12px 0;
+  color: #888;
+  font-size: 12px;
+  text-align: center;
 }
 
 /* =========================================================
@@ -737,65 +602,42 @@
 
 .empty-state {
   width: 100%;
-
   max-width: 650px;
-
   margin: 50px auto;
-
   padding: 45px 25px;
-
   box-sizing: border-box;
-
   text-align: center;
-
   background: #fff;
-
   border-radius: 14px;
-
   border: 1px solid rgba(184, 137, 46, 0.2);
-
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
 }
 
 .empty-icon {
   display: flex;
-
   align-items: center;
   justify-content: center;
-
   width: 55px;
   height: 55px;
-
   margin: 0 auto 18px;
-
   border-radius: 50%;
-
   background: rgba(184, 137, 46, 0.1);
-
   color: #b8892e;
-
   font-size: 25px;
 }
 
 .empty-state h2 {
   margin: 0 0 10px;
-
   color: #333;
-
   font-family: Georgia, 'Times New Roman', serif;
-
   font-size: 25px;
-
   font-weight: 400;
 }
 
 .empty-state p {
   margin: 0 auto 25px;
-
   max-width: 450px;
-
   color: #777;
-
   line-height: 1.6;
 }
 
@@ -818,7 +660,6 @@
 
   .section-label p {
     font-size: 11px;
-
     letter-spacing: 3px;
   }
 
@@ -832,37 +673,29 @@
 
   .create-button {
     width: 100%;
-
     max-width: 320px;
   }
 
   .schemas-grid {
     grid-template-columns: 1fr;
-
     gap: 15px;
   }
 
   .schema-card {
     width: 100%;
-
     height: fit-content;
-
     min-height: 0;
   }
 
   .schema-card-header {
     padding: 15px;
-
     gap: 12px;
   }
 
   .schema-slug {
     max-width: 100%;
-
     padding: 5px 8px;
-
     margin-bottom: 6px;
-
     font-size: 10px;
   }
 
@@ -870,29 +703,26 @@
     font-size: 16px;
   }
 
-  .schema-export-buttons {
+  .schema-export-buttons,
+  .custom-actions {
     gap: 6px;
-
     margin-top: 8px;
   }
 
-  .export-button {
+  .export-button,
+  .custom-action-button {
     min-height: 27px;
-
     padding: 5px 9px;
-
     font-size: 9.5px;
   }
 
   .schema-toggle {
     padding-left: 15px;
-
     padding-right: 15px;
   }
 
   .song-list {
     padding-left: 12px;
-
     padding-right: 12px;
   }
 
@@ -901,7 +731,6 @@
       22px
       minmax(0, 1.2fr)
       minmax(0, 0.8fr);
-
     gap: 7px;
   }
 
@@ -921,21 +750,19 @@
 
   .schema-slug {
     max-width: 100%;
-
     padding: 4px 7px;
-
     margin-bottom: 5px;
-
     font-size: 9px;
   }
 
-  .schema-export-buttons {
+  .schema-export-buttons,
+  .custom-actions {
     width: 100%;
   }
 
-  .export-button {
+  .export-button,
+  .custom-action-button {
     flex: 1;
-
     min-width: 0;
   }
 }
