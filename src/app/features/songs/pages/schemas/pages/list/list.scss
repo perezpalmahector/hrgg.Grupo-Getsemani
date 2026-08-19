@@ -1,17 +1,25 @@
+/* =========================================================
+   PÁGINA
+========================================================= */
+
 .schemas-page {
   min-height: 100vh;
-  padding: 120px 20px 60px;
-  background: linear-gradient(180deg, #faf7f0 0%, #ffffff 50%);
+  padding: 105px 20px 55px;
   box-sizing: border-box;
+
+  background:
+    radial-gradient(circle at 50% 0%, rgba(184, 137, 46, 0.06), transparent 420px),
+    linear-gradient(180deg, #faf7f0 0%, #ffffff 48%);
 }
 
 /* =========================================================
-   HEADER
+   ENCABEZADO
 ========================================================= */
 
 .schemas-header {
-  max-width: 850px;
-  margin: 0 auto 35px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto 25px;
   text-align: center;
 }
 
@@ -19,55 +27,77 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  margin-bottom: 18px;
+  gap: 12px;
+  margin-bottom: 10px;
 }
 
 .section-label span {
-  width: 50px;
+  width: 38px;
   height: 1px;
   background: #b8892e;
+  opacity: 0.8;
 }
 
 .section-label p {
   margin: 0;
   color: #806020;
-  font-size: 13px;
-  letter-spacing: 5px;
-  font-weight: 600;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 3.5px;
 }
 
 .schemas-header h1 {
   margin: 0;
   color: #17263a;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(38px, 5vw, 52px);
+  font-size: clamp(32px, 5vw, 46px);
   font-weight: 400;
   letter-spacing: 4px;
+  line-height: 1.1;
 }
 
 .ornament {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  margin: 20px 0;
+  gap: 9px;
+  margin: 12px 0;
   color: #b8892e;
+  font-size: 13px;
 }
 
 .ornament span {
-  width: 70px;
+  width: 48px;
   height: 1px;
   background: #b8892e;
+  opacity: 0.7;
 }
 
 .description {
-  max-width: 650px;
-  margin: auto;
-  color: #666;
+  max-width: 570px;
+  margin: 0 auto;
+  color: #777;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 17px;
-  line-height: 1.65;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* =========================================================
+   BARRA DE HERRAMIENTAS
+========================================================= */
+
+.schema-toolbar {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto 10px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+
+  box-sizing: border-box;
 }
 
 /* =========================================================
@@ -75,88 +105,160 @@
 ========================================================= */
 
 .search-box {
+  position: relative;
   width: 100%;
-  max-width: 600px;
-  margin: 0 auto 20px;
+  min-width: 0;
+}
+
+.search-icon {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+
+  transform: translateY(-52%);
+
+  color: #b8892e;
+  font-size: 20px;
+  line-height: 1;
+
+  pointer-events: none;
 }
 
 .search-box input {
   width: 100%;
+  height: 42px;
+
   box-sizing: border-box;
-  padding: 13px 20px;
-  border: 1px solid #d8c58a;
-  border-radius: 30px;
+
+  padding: 0 16px 0 42px;
+
+  border: 1px solid rgba(184, 137, 46, 0.28);
+  border-radius: 10px;
+
   outline: none;
-  background: #fff;
+
+  background: rgba(255, 255, 255, 0.95);
+
   color: #333;
-  font-size: 15px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.035);
+
   transition:
-    border-color 0.25s ease,
-    box-shadow 0.25s ease;
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
 }
 
 .search-box input::placeholder {
   color: #999;
 }
 
+.search-box input:hover {
+  border-color: rgba(184, 137, 46, 0.45);
+}
+
 .search-box input:focus {
   border-color: #b8892e;
-  box-shadow: 0 0 0 3px rgba(184, 137, 46, 0.1);
+  background: #fff;
+
+  box-shadow:
+    0 0 0 3px rgba(184, 137, 46, 0.09),
+    0 5px 16px rgba(0, 0, 0, 0.05);
 }
 
 /* =========================================================
-   ACCIONES
+   BOTÓN CREAR
 ========================================================= */
-
-.actions {
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto 20px;
-  display: flex;
-  justify-content: flex-end;
-}
 
 .create-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  min-height: 44px;
-  padding: 11px 22px;
-  border: 0;
-  border-radius: 25px;
+  gap: 7px;
+
+  min-height: 42px;
+  padding: 0 17px;
+
+  border: 1px solid #b8892e;
+  border-radius: 9px;
+
   background: #b8892e;
   color: #fff;
-  font-size: 15px;
-  font-weight: 500;
+
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+
+  white-space: nowrap;
+
   cursor: pointer;
+
+  box-shadow: 0 4px 12px rgba(184, 137, 46, 0.16);
+
   transition:
     background 0.2s ease,
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
 }
 
 .create-button:hover {
-  background: #8f681f;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+  background: #966e25;
+  border-color: #966e25;
+
+  box-shadow: 0 6px 16px rgba(184, 137, 46, 0.22);
+
   transform: translateY(-1px);
 }
 
+.create-button:active {
+  transform: translateY(0);
+}
+
+.create-button:focus-visible {
+  outline: none;
+
+  box-shadow:
+    0 0 0 3px rgba(184, 137, 46, 0.15),
+    0 5px 14px rgba(184, 137, 46, 0.2);
+}
+
 .plus {
-  font-size: 21px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 17px;
+  height: 17px;
+
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+
+  font-size: 14px;
+  font-weight: 400;
   line-height: 1;
 }
 
 /* =========================================================
-   TOTAL
+   RESULTADOS
 ========================================================= */
 
-.total {
+.results-info {
   width: 100%;
   max-width: 1100px;
-  margin: 0 auto 18px;
-  color: #777;
-  font-size: 14px;
+  margin: 0 auto 13px;
+}
+
+.total {
+  margin: 0;
+
+  color: #888;
+
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
 }
 
 /* =========================================================
@@ -166,14 +268,27 @@
 .state-message {
   width: 100%;
   max-width: 1000px;
-  margin: 30px auto;
-  padding: 25px;
+
+  margin: 25px auto;
+
+  padding: 22px;
+
   box-sizing: border-box;
+
   text-align: center;
+
   color: #666;
+
   background: #fff;
-  border-radius: 12px;
-  border: 1px solid rgba(184, 137, 46, 0.2);
+
+  border: 1px solid rgba(184, 137, 46, 0.18);
+  border-radius: 10px;
+
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.04);
+}
+
+.state-message p {
+  margin: 0;
 }
 
 .state-message.warning {
@@ -188,94 +303,132 @@
 .schemas-grid {
   width: 100%;
   max-width: 1100px;
+
   margin: 0 auto;
+
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 20px;
+
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+
+  gap: 14px;
+
   align-items: start;
 }
 
 /* =========================================================
-   CARD
+   TARJETA
 ========================================================= */
 
 .schema-card {
   display: flex;
   flex-direction: column;
   align-self: start;
-  height: fit-content;
+
+  min-width: 0;
   min-height: 0;
+
   box-sizing: border-box;
+
   background: #fff;
-  border: 1px solid rgba(184, 137, 46, 0.22);
-  border-radius: 14px;
+
+  border: 1px solid rgba(184, 137, 46, 0.18);
+  border-radius: 11px;
+
   overflow: hidden;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.055);
+
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.045);
+
   transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease,
-    border-color 0.25s ease;
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .schema-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(184, 137, 46, 0.4);
-  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.09);
+  transform: translateY(-2px);
+
+  border-color: rgba(184, 137, 46, 0.35);
+
+  box-shadow: 0 9px 24px rgba(0, 0, 0, 0.07);
 }
 
 .schema-card.custom-schema {
-  border-color: rgba(184, 137, 46, 0.4);
+  border-color: rgba(184, 137, 46, 0.32);
 }
 
 /* =========================================================
-   CABECERA
+   CABECERA DE TARJETA
 ========================================================= */
 
 .schema-card-header {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
-  padding: 17px 18px;
-  background: linear-gradient(135deg, #fffdf8, #faf5e9);
-  border-bottom: 1px solid rgba(184, 137, 46, 0.14);
+
+  min-width: 0;
+
+  padding: 13px 15px;
+
+  background: linear-gradient(135deg, #fffdf9, #faf6ec);
+
+  border-bottom: 1px solid rgba(184, 137, 46, 0.1);
+
   box-sizing: border-box;
 }
 
 .schema-title {
+  width: 100%;
   min-width: 0;
-  flex: 1;
 }
 
 /* =========================================================
-   TIPO
+   META
 ========================================================= */
 
+.schema-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  min-width: 0;
+
+  margin-bottom: 6px;
+}
+
 .schema-type {
-  margin-bottom: 7px;
+  flex: 0 0 auto;
 }
 
 .custom-badge,
 .normal-badge {
   display: inline-flex;
   align-items: center;
-  min-height: 22px;
-  padding: 3px 9px;
+
+  min-height: 20px;
+
+  padding: 2px 8px;
+
   box-sizing: border-box;
+
   border-radius: 20px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.3px;
+
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
 }
 
 .custom-badge {
-  background: rgba(184, 137, 46, 0.12);
-  border: 1px solid rgba(184, 137, 46, 0.3);
+  background: rgba(184, 137, 46, 0.11);
+  border: 1px solid rgba(184, 137, 46, 0.25);
+
   color: #806020;
 }
 
 .normal-badge {
   background: #f5f5f5;
   border: 1px solid #ddd;
+
   color: #666;
 }
 
@@ -285,22 +438,30 @@
 
 .schema-slug {
   display: inline-block;
-  max-width: 100%;
+
+  max-width: min(100%, 260px);
+
   box-sizing: border-box;
-  padding: 6px 10px;
-  margin-bottom: 7px;
-  border-radius: 6px;
+
+  padding: 4px 8px;
+
+  border-radius: 5px;
+
   background: #b8892e;
+
   color: #fff;
+
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 11px;
+
+  font-size: 9px;
   font-weight: 700;
   line-height: 1.2;
+
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  vertical-align: top;
-  box-shadow: 0 3px 8px rgba(184, 137, 46, 0.18);
+
+  box-shadow: 0 2px 6px rgba(184, 137, 46, 0.14);
 }
 
 /* =========================================================
@@ -309,19 +470,31 @@
 
 .schema-link {
   display: block;
+
   width: 100%;
+
+  margin: 0;
   padding: 0;
+
   border: 0;
+
   background: transparent;
+
   text-align: left;
+
   color: #17263a;
+
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 18px;
-  line-height: 1.3;
+
+  font-size: 16px;
+  line-height: 1.28;
   font-weight: 600;
+
   cursor: pointer;
-  transition: color 0.2s;
+
   overflow-wrap: break-word;
+
+  transition: color 0.2s ease;
 }
 
 .schema-link:hover {
@@ -336,14 +509,19 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
+
   gap: 5px;
-  margin-top: 5px;
-  color: #8a8a8a;
-  font-size: 12px;
+
+  margin-top: 4px;
+
+  color: #888;
+
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 10px;
 }
 
 .song-count {
-  color: #8a8a8a;
+  color: #777;
 }
 
 .separator {
@@ -351,29 +529,39 @@
 }
 
 /* =========================================================
-   ACCIONES PERSONALIZADOS
+   ACCIONES PERSONALIZADAS
 ========================================================= */
 
 .custom-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 9px;
+
+  gap: 6px;
+
+  margin-top: 8px;
 }
 
 .custom-action-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 28px;
-  padding: 6px 11px;
-  border-radius: 6px;
+
+  min-height: 26px;
+
+  padding: 5px 9px;
+
+  border-radius: 5px;
+
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 10px;
+
+  font-size: 9px;
   font-weight: 700;
+
   line-height: 1;
+
   cursor: pointer;
+
   transition:
     background 0.2s ease,
     color 0.2s ease,
@@ -388,58 +576,76 @@
 
 .edit-button {
   color: #806020;
-  border: 1px solid rgba(184, 137, 46, 0.4);
+
+  border: 1px solid rgba(184, 137, 46, 0.35);
+
   background: #fffaf0;
 }
 
 .edit-button:hover {
   color: #fff;
+
   background: #b8892e;
   border-color: #b8892e;
-  box-shadow: 0 4px 10px rgba(184, 137, 46, 0.2);
+
+  box-shadow: 0 3px 8px rgba(184, 137, 46, 0.18);
 }
 
 .delete-button {
   color: #a33b32;
-  border: 1px solid rgba(163, 59, 50, 0.3);
+
+  border: 1px solid rgba(163, 59, 50, 0.25);
+
   background: #fff7f6;
 }
 
 .delete-button:hover {
   color: #fff;
+
   background: #a33b32;
   border-color: #a33b32;
-  box-shadow: 0 4px 10px rgba(163, 59, 50, 0.18);
+
+  box-shadow: 0 3px 8px rgba(163, 59, 50, 0.16);
 }
 
 /* =========================================================
-   EXPORTAR
-   DISPONIBLE PARA NORMALES Y PERSONALIZADOS
+   EXPORTACIÓN
 ========================================================= */
 
 .schema-export-buttons {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 9px;
+
+  gap: 6px;
+
+  margin-top: 8px;
 }
 
 .export-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 28px;
-  padding: 6px 11px;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  background: #fff;
+
+  gap: 5px;
+
+  min-height: 26px;
+
+  padding: 5px 9px;
+
+  border-radius: 5px;
+
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 10px;
+
+  font-size: 9px;
   font-weight: 700;
+
   line-height: 1;
+
   white-space: nowrap;
+
   cursor: pointer;
+
   transition:
     background 0.2s ease,
     color 0.2s ease,
@@ -459,7 +665,8 @@
 
 .export-button:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(184, 137, 46, 0.15);
+
+  box-shadow: 0 0 0 3px rgba(184, 137, 46, 0.12);
 }
 
 .export-button:disabled {
@@ -468,30 +675,98 @@
   transform: none;
 }
 
+.export-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 24px;
+  height: 17px;
+
+  padding: 0 3px;
+
+  box-sizing: border-box;
+
+  border-radius: 3px;
+
+  font-size: 7px;
+  font-weight: 800;
+}
+
 .pdf-button {
   color: #9a7321;
-  border-color: rgba(184, 137, 46, 0.45);
+
+  border: 1px solid rgba(184, 137, 46, 0.35);
+
   background: #fffaf0;
+}
+
+.pdf-button .export-icon {
+  color: #9a7321;
+  background: #f2e5c6;
 }
 
 .pdf-button:hover:not(:disabled) {
   color: #fff;
+
   background: #b8892e;
   border-color: #b8892e;
-  box-shadow: 0 4px 10px rgba(184, 137, 46, 0.2);
+
+  box-shadow: 0 3px 9px rgba(184, 137, 46, 0.18);
+}
+
+.pdf-button:hover:not(:disabled) .export-icon {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .word-button {
   color: #2457a6;
-  border-color: rgba(36, 87, 166, 0.3);
+
+  border: 1px solid rgba(36, 87, 166, 0.25);
+
   background: #f5f8ff;
+}
+
+.word-button .export-icon {
+  color: #2457a6;
+  background: #dfeafb;
 }
 
 .word-button:hover:not(:disabled) {
   color: #fff;
+
   background: #2457a6;
   border-color: #2457a6;
-  box-shadow: 0 4px 10px rgba(36, 87, 166, 0.2);
+
+  box-shadow: 0 3px 9px rgba(36, 87, 166, 0.18);
+}
+
+.word-button:hover:not(:disabled) .export-icon {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* =========================================================
+   SPINNER
+========================================================= */
+
+.button-spinner {
+  width: 10px;
+  height: 10px;
+
+  border: 1.5px solid rgba(0, 0, 0, 0.12);
+  border-top-color: currentColor;
+
+  border-radius: 50%;
+
+  animation: button-spin 0.7s linear infinite;
+}
+
+@keyframes button-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* =========================================================
@@ -501,9 +776,13 @@
 .schema-toggle {
   display: flex;
   justify-content: flex-end;
-  padding: 8px 18px;
+
+  padding: 5px 15px;
+
   background: #fff;
+
   border-bottom: 1px solid #f0eee9;
+
   box-sizing: border-box;
 }
 
@@ -511,15 +790,25 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 5px 0;
+
+  gap: 6px;
+
+  padding: 3px 0;
+
   border: 0;
+
   background: transparent;
+
   color: #9a7321;
-  font-size: 12px;
-  font-weight: 600;
+
+  font-family: Arial, Helvetica, sans-serif;
+
+  font-size: 10px;
+  font-weight: 700;
+
   cursor: pointer;
-  transition: color 0.2s;
+
+  transition: color 0.2s ease;
 }
 
 .toggle-button:hover {
@@ -528,7 +817,9 @@
 
 .toggle-icon {
   display: inline-block;
-  font-size: 9px;
+
+  font-size: 8px;
+
   transition: transform 0.25s ease;
 }
 
@@ -537,25 +828,33 @@
 }
 
 /* =========================================================
-   CANTOS
+   LISTA DE CANTOS
 ========================================================= */
 
 .song-list {
-  padding: 6px 18px;
+  padding: 5px 15px;
+
   background: #fff;
+
   box-sizing: border-box;
 }
 
 .song-row {
   display: grid;
+
   grid-template-columns:
-    25px
+    24px
     minmax(0, 1fr)
     minmax(0, 0.8fr);
+
   align-items: center;
-  gap: 10px;
-  min-height: 32px;
+
+  gap: 8px;
+
+  min-height: 30px;
+
   border-bottom: 1px solid #f0eee9;
+
   box-sizing: border-box;
 }
 
@@ -565,16 +864,25 @@
 
 .song-order {
   color: #b8892e;
-  font-size: 12px;
+
+  font-family: Arial, Helvetica, sans-serif;
+
+  font-size: 11px;
   font-weight: 700;
+
   text-align: center;
 }
 
 .song-name {
   min-width: 0;
+
   color: #333;
-  font-size: 12.5px;
+
+  font-family: Arial, Helvetica, sans-serif;
+
+  font-size: 11px;
   font-weight: 600;
+
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -582,177 +890,277 @@
 
 .song-author {
   min-width: 0;
+
   color: #888;
-  font-size: 11px;
+
+  font-family: Arial, Helvetica, sans-serif;
+
+  font-size: 10px;
+
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .empty-songs {
-  padding: 12px 0;
+  padding: 10px 0;
+
   color: #888;
-  font-size: 12px;
+
+  font-size: 11px;
+
   text-align: center;
 }
 
+.empty-songs p {
+  margin: 0;
+}
+
 /* =========================================================
-   EMPTY
+   SIN RESULTADOS
 ========================================================= */
 
 .empty-state {
   width: 100%;
-  max-width: 650px;
-  margin: 50px auto;
-  padding: 45px 25px;
+  max-width: 600px;
+
+  margin: 35px auto;
+
+  padding: 35px 22px;
+
   box-sizing: border-box;
+
   text-align: center;
+
   background: #fff;
-  border-radius: 14px;
-  border: 1px solid rgba(184, 137, 46, 0.2);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+
+  border: 1px solid rgba(184, 137, 46, 0.18);
+
+  border-radius: 12px;
+
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
 }
 
 .empty-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 55px;
-  height: 55px;
-  margin: 0 auto 18px;
+
+  width: 45px;
+  height: 45px;
+
+  margin: 0 auto 13px;
+
   border-radius: 50%;
+
   background: rgba(184, 137, 46, 0.1);
+
   color: #b8892e;
-  font-size: 25px;
+
+  font-size: 20px;
 }
 
 .empty-state h2 {
-  margin: 0 0 10px;
+  margin: 0 0 7px;
+
   color: #333;
+
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 25px;
+
+  font-size: 21px;
   font-weight: 400;
 }
 
 .empty-state p {
-  margin: 0 auto 25px;
-  max-width: 450px;
+  max-width: 430px;
+
+  margin: 0 auto 20px;
+
   color: #777;
-  line-height: 1.6;
+
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 /* =========================================================
-   MOBILE
+   TABLET
 ========================================================= */
 
-@media (max-width: 700px) {
+@media (max-width: 800px) {
   .schemas-page {
-    padding: 110px 12px 40px;
+    padding: 100px 15px 45px;
   }
 
   .schemas-header {
-    margin-bottom: 30px;
+    margin-bottom: 20px;
+  }
+
+  .schemas-grid {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+}
+
+/* =========================================================
+   MÓVIL
+========================================================= */
+
+@media (max-width: 600px) {
+  .schemas-page {
+    padding: 95px 12px 40px;
+  }
+
+  .schemas-header {
+    margin-bottom: 18px;
+  }
+
+  .section-label {
+    gap: 9px;
   }
 
   .section-label span {
-    width: 35px;
+    width: 28px;
   }
 
   .section-label p {
-    font-size: 11px;
+    font-size: 9px;
+    letter-spacing: 2.5px;
+  }
+
+  .schemas-header h1 {
+    font-size: 32px;
     letter-spacing: 3px;
   }
 
-  .description {
-    font-size: 15px;
+  .ornament {
+    margin: 9px 0;
   }
 
-  .actions {
-    justify-content: center;
+  .ornament span {
+    width: 38px;
+  }
+
+  .description {
+    max-width: 440px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* -----------------------------------------------
+     TOOLBAR
+  ----------------------------------------------- */
+
+  .schema-toolbar {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .search-box input {
+    height: 40px;
   }
 
   .create-button {
     width: 100%;
-    max-width: 320px;
+    min-height: 40px;
   }
+
+  .results-info {
+    margin-bottom: 10px;
+  }
+
+  /* -----------------------------------------------
+     GRID
+  ----------------------------------------------- */
 
   .schemas-grid {
     grid-template-columns: 1fr;
-    gap: 15px;
+    gap: 10px;
   }
 
   .schema-card {
-    width: 100%;
-    height: fit-content;
-    min-height: 0;
+    border-radius: 10px;
   }
 
   .schema-card-header {
-    padding: 15px;
-    gap: 12px;
-  }
-
-  .schema-slug {
-    max-width: 100%;
-    padding: 5px 8px;
-    margin-bottom: 6px;
-    font-size: 10px;
+    padding: 12px 13px;
   }
 
   .schema-link {
-    font-size: 16px;
+    font-size: 15px;
+  }
+
+  .schema-info {
+    font-size: 9.5px;
   }
 
   .schema-export-buttons,
   .custom-actions {
-    gap: 6px;
-    margin-top: 8px;
+    gap: 5px;
   }
 
   .export-button,
   .custom-action-button {
-    min-height: 27px;
-    padding: 5px 9px;
-    font-size: 9.5px;
+    min-height: 26px;
+    padding: 5px 8px;
+    font-size: 9px;
   }
 
   .schema-toggle {
-    padding-left: 15px;
-    padding-right: 15px;
+    padding-left: 13px;
+    padding-right: 13px;
   }
 
   .song-list {
-    padding-left: 12px;
-    padding-right: 12px;
+    padding-left: 11px;
+    padding-right: 11px;
   }
 
   .song-row {
     grid-template-columns:
-      22px
+      21px
       minmax(0, 1.2fr)
       minmax(0, 0.8fr);
-    gap: 7px;
+
+    gap: 6px;
   }
 
   .song-name {
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .song-author {
-    font-size: 10px;
+    font-size: 9px;
+  }
+
+  .empty-state {
+    margin-top: 25px;
+    padding: 30px 18px;
   }
 }
 
+/* =========================================================
+   MÓVIL PEQUEÑO
+========================================================= */
+
 @media (max-width: 400px) {
-  .schema-card-header {
-    align-items: flex-start;
+  .schemas-page {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .schemas-header h1 {
+    font-size: 29px;
+  }
+
+  .description {
+    font-size: 12.5px;
+  }
+
+  .schema-meta {
+    gap: 5px;
   }
 
   .schema-slug {
-    max-width: 100%;
-    padding: 4px 7px;
-    margin-bottom: 5px;
-    font-size: 9px;
+    max-width: 190px;
   }
 
   .schema-export-buttons,
@@ -764,5 +1172,18 @@
   .custom-action-button {
     flex: 1;
     min-width: 0;
+  }
+
+  .schema-toggle {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+
+  .song-author {
+    display: none;
+  }
+
+  .song-row {
+    grid-template-columns: 22px minmax(0, 1fr);
   }
 }

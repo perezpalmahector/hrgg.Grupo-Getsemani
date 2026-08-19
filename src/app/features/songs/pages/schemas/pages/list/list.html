@@ -19,48 +19,53 @@
     </div>
 
     <p class="description">
-      Consulta los esquemas disponibles y crea tus propios esquemas de cantos para cada celebración
-      o servicio.
+      Consulta los esquemas disponibles o crea tu propio repertorio para cada celebración o
+      servicio.
     </p>
   </section>
 
   <!-- =====================================================
-       ACCIONES
+       BARRA DE HERRAMIENTAS
   ====================================================== -->
 
-  <div class="actions">
+  <section class="schema-toolbar">
+    <!-- BUSCADOR -->
+
+    <div class="search-box">
+      <span class="search-icon">⌕</span>
+
+      <input
+        type="text"
+        placeholder="Buscar esquema, repertorio o canto..."
+        [value]="search()"
+        (input)="onSearch($event)"
+        autocomplete="off"
+      />
+    </div>
+
+    <!-- CREAR -->
+
     <button type="button" class="create-button" (click)="createSchema()">
       <span class="plus">+</span>
-      Crear nuevo esquema
+
+      <span>Crear nuevo esquema</span>
     </button>
-  </div>
-
-  <!-- =====================================================
-       BUSCADOR
-  ====================================================== -->
-
-  <div class="search-box">
-    <input
-      type="text"
-      placeholder="Buscar esquema, repertorio o canto..."
-      [value]="search()"
-      (input)="onSearch($event)"
-      autocomplete="off"
-    />
-  </div>
+  </section>
 
   <!-- =====================================================
        TOTAL
   ====================================================== -->
 
-  @if (search().trim() === '') {
-    <p class="total">Total de esquemas: {{ schemas().length }}</p>
-  } @else {
-    <p class="total">
-      {{ filteredSchemas().length }}
-      {{ filteredSchemas().length === 1 ? 'resultado' : 'resultados' }}
-    </p>
-  }
+  <div class="results-info">
+    @if (search().trim() === '') {
+      <p class="total">Total de esquemas: {{ schemas().length }}</p>
+    } @else {
+      <p class="total">
+        {{ filteredSchemas().length }}
+        {{ filteredSchemas().length === 1 ? 'resultado' : 'resultados' }}
+      </p>
+    }
+  </div>
 
   <!-- =====================================================
        CARGANDO
@@ -96,20 +101,20 @@
 
           <div class="schema-card-header">
             <div class="schema-title">
-              <!-- TIPO -->
+              <!-- TIPO + SLUG -->
 
-              <div class="schema-type">
-                @if (isUserSchema(schema)) {
-                  <span class="custom-badge"> Mi esquema </span>
-                } @else {
-                  <span class="normal-badge"> Esquema </span>
-                }
-              </div>
+              <div class="schema-meta">
+                <div class="schema-type">
+                  @if (isUserSchema(schema)) {
+                    <span class="custom-badge">Mi esquema</span>
+                  } @else {
+                    <span class="normal-badge">Esquema</span>
+                  }
+                </div>
 
-              <!-- SLUG -->
-
-              <div class="schema-slug">
-                {{ getSchemaSlug(schema) }}
+                <div class="schema-slug">
+                  {{ getSchemaSlug(schema) }}
+                </div>
               </div>
 
               <!-- NOMBRE -->
@@ -126,7 +131,7 @@
                   {{ getSongCount(schema) === 1 ? 'canto' : 'cantos' }}
                 </span>
 
-                <span class="separator"> • </span>
+                <span class="separator">•</span>
 
                 <span>
                   {{ getSchemaType(schema) }}
@@ -159,7 +164,6 @@
 
               <!-- =========================================
                    EXPORTAR PDF / WORD
-                   TODOS LOS ESQUEMAS
               ========================================== -->
 
               <div class="schema-export-buttons">
@@ -173,9 +177,11 @@
                   "
                 >
                   @if (generatingPdf() === getSchemaSlug(schema)) {
+                    <span class="button-spinner"></span>
                     <span>Generando...</span>
                   } @else {
-                    <span>Generar PDF</span>
+                    <span class="export-icon">PDF</span>
+                    <span>PDF</span>
                   }
                 </button>
 
@@ -189,9 +195,11 @@
                   "
                 >
                   @if (generatingWord() === getSchemaSlug(schema)) {
+                    <span class="button-spinner"></span>
                     <span>Generando...</span>
                   } @else {
-                    <span>Generar Word</span>
+                    <span class="export-icon">DOC</span>
+                    <span>Word</span>
                   }
                 </button>
               </div>
@@ -221,7 +229,6 @@
 
           <!-- =============================================
                CANTOS
-               SOLO SE MUESTRAN AL EXPANDIR
           ============================================== -->
 
           @if (isSongsExpanded(getSchemaSlug(schema))) {
@@ -274,7 +281,7 @@
 
       <button type="button" class="create-button" (click)="createSchema()">
         <span class="plus">+</span>
-        Crear nuevo esquema
+        <span>Crear nuevo esquema</span>
       </button>
     </section>
   }
