@@ -1,0 +1,209 @@
+:host {
+  display: block;
+}
+
+/************************************************
+ SERVICES
+************************************************/
+
+.services {
+  margin-top: 92px;
+
+  padding: 25px 0;
+
+  background: #f8fafc;
+}
+
+.container {
+  width: min(90%, 1100px);
+
+  margin: auto;
+}
+
+/************************************************
+ HEADER
+************************************************/
+
+.services-header {
+  text-align: center;
+
+  margin-bottom: 15px;
+}
+
+.services-header h1 {
+  margin: 0 0 4px;
+
+  color: #10233b;
+
+  font-family: Georgia, 'Times New Roman', serif;
+
+  font-size: clamp(2.3rem, 3.5vw, 2.8rem);
+
+  line-height: 1;
+
+  font-weight: 500;
+}
+
+.services-header h2 {
+  margin: 0 0 8px;
+
+  color: #b4872a;
+
+  font-size: 0.9rem;
+
+  letter-spacing: 1.5px;
+
+  font-weight: 400;
+}
+
+.services-header p {
+  max-width: 650px;
+
+  margin: 0 auto;
+
+  color: #555;
+
+  font-size: 0.9rem;
+
+  line-height: 1.45;
+}
+
+/************************************************
+ TARJETAS
+************************************************/
+
+.cards {
+  display: grid;
+
+  grid-template-columns: repeat(3, 1fr);
+
+  gap: 16px;
+}
+
+.card {
+  background: white;
+
+  border-radius: 16px;
+
+  padding: 18px 15px;
+
+  text-align: center;
+
+  border: 1px solid #ececec;
+
+  transition: 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+
+  border-color: #c89b3c;
+
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.07);
+}
+
+/************************************************
+ ICONO
+************************************************/
+
+.icon {
+  width: 48px;
+
+  height: 48px;
+
+  margin: 0 auto 10px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #faf7f0;
+
+  color: #b4872a;
+
+  font-size: 1.6rem;
+}
+
+/************************************************
+ TITULO TARJETA
+************************************************/
+
+.card h3 {
+  margin: 0 0 7px;
+
+  color: #10233b;
+
+  font-family: Georgia, serif;
+
+  font-size: 1.05rem;
+
+  font-weight: 500;
+}
+
+/************************************************
+ TEXTO TARJETA
+************************************************/
+
+.card p {
+  margin: 0;
+
+  color: #666;
+
+  font-size: 0.82rem;
+
+  line-height: 1.45;
+}
+
+/************************************************
+ TABLET
+************************************************/
+
+@media (max-width: 900px) {
+  .services {
+    padding: 20px 0;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+
+    max-width: 420px;
+
+    margin: auto;
+  }
+}
+
+/************************************************
+ MOVIL
+************************************************/
+
+@media (max-width: 576px) {
+  .services {
+    margin-top: 92px;
+
+    padding: 18px 0;
+  }
+
+  .container {
+    width: 90%;
+  }
+
+  .services-header h1 {
+    font-size: 2.2rem;
+  }
+
+  .services-header h2 {
+    font-size: 0.85rem;
+  }
+
+  .services-header p {
+    font-size: 0.8rem;
+  }
+
+  .card {
+    padding: 16px 12px;
+  }
+}

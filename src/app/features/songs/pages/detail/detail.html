@@ -1,0 +1,183 @@
+<div class="detail-page" [class.from-schema]="isFromSchema()">
+  <div class="song-content">
+    <div id="song-export">
+      <!-- =========================================
+           ENCABEZADO
+      ========================================== -->
+
+      <section class="song-header">
+        <!-- =========================================
+             ENCABEZADO NORMAL
+        ========================================== -->
+
+        <div class="normal-header">
+          <img class="logo" src="/assets/images/logo-getsemani.png" alt="Grupo Getsemaní" />
+
+          @if (song(); as currentSong) {
+            <h1>
+              {{ currentSong.name }}
+            </h1>
+          }
+        </div>
+
+        <!-- =========================================
+             ENCABEZADO EXCLUSIVO PDF
+        ========================================== -->
+
+        <div class="pdf-header">
+          <!-- LOGO A LA IZQUIERDA -->
+
+          <img class="logo" src="/assets/images/logo-getsemani.png" alt="Grupo Getsemaní" />
+
+          <!-- INFORMACIÓN A LA DERECHA -->
+
+          <div class="pdf-header-content">
+            @if (song(); as currentSong) {
+              <h1>
+                {{ currentSong.name }}
+              </h1>
+
+              <section class="metadata pdf-metadata">
+                <p>
+                  <strong>Autor:</strong>
+                  {{ getAuthors() }}
+                </p>
+
+                <p>
+                  <strong>Grupo:</strong>
+                  {{ getPerformers() }}
+                </p>
+
+                @if (currentSong.capoTasto !== undefined && currentSong.capoTasto !== null) {
+                  <p>
+                    <strong>capoTasto:</strong>
+                    {{ currentSong.capoTasto }}
+                  </p>
+                }
+
+                @if (currentSong.categories?.length) {
+                  <div class="categories">
+                    <strong>Categorías:</strong>
+
+                    <div class="category-list">
+                      @for (category of currentSong.categories; track category.name) {
+                        <span class="category">
+                          {{ category.name }}
+                        </span>
+                      }
+                    </div>
+                  </div>
+                }
+              </section>
+            }
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+           INFORMACIÓN NORMAL
+      ========================================== -->
+
+      @if (song(); as currentSong) {
+        <section class="metadata normal-metadata">
+          <p>
+            <strong>Autor:</strong>
+            {{ getAuthors() }}
+          </p>
+
+          <p>
+            <strong>Grupo:</strong>
+            {{ getPerformers() }}
+          </p>
+
+          @if (currentSong.capoTasto !== undefined && currentSong.capoTasto !== null) {
+            <p>
+              <strong>capoTasto:</strong>
+              {{ currentSong.capoTasto }}
+            </p>
+          }
+
+          @if (currentSong.categories?.length) {
+            <div class="categories">
+              <strong>Categorías:</strong>
+
+              <div class="category-list">
+                @for (category of currentSong.categories; track category.name) {
+                  <span class="category">
+                    {{ category.name }}
+                  </span>
+                }
+              </div>
+            </div>
+          }
+        </section>
+
+        <!-- =========================================
+             LETRA / ACORDES
+        ========================================== -->
+
+        <section class="lyrics">
+          @for (section of currentSong.sections; track section.id) {
+            <div class="song-section">
+              @for (line of section.lines; track line.id) {
+                <pre
+                  class="song-line"
+                  [class.chord]="line.type === 'H'"
+                  [class.melody]="line.type === 'M'"
+                  [class.lyric]="line.type === 'L'"
+                  >{{ line.text }}</pre
+                >
+              }
+            </div>
+          }
+        </section>
+      }
+
+      <!-- =========================================
+           VIDEO YOUTUBE
+
+           SOLO EN LA PÁGINA.
+           NUNCA EN PDF.
+      ========================================== -->
+
+      @if (getYoutubeEmbedUrl(); as youtubeUrl) {
+        <section class="youtube-section" aria-label="Video de YouTube">
+          <div class="youtube-header">
+            <span></span>
+
+            <h2>VIDEO</h2>
+
+            <span></span>
+          </div>
+
+          <div class="youtube-wrapper">
+            <iframe
+              [src]="youtubeUrl"
+              title="Video de YouTube de la canción"
+              loading="lazy"
+              allow="
+                accelerometer;
+                autoplay;
+                clipboard-write;
+                encrypted-media;
+                gyroscope;
+                picture-in-picture;
+                web-share;
+              "
+              allowfullscreen
+              referrerpolicy="strict-origin-when-cross-origin"
+            ></iframe>
+          </div>
+        </section>
+      }
+    </div>
+
+    <!-- =========================================
+         BOTÓN PDF
+    ========================================== -->
+
+    <div class="print-area">
+      <button type="button" class="print-button" (click)="exportPdf()">Descargar PDF</button>
+    </div>
+  </div>
+</div>

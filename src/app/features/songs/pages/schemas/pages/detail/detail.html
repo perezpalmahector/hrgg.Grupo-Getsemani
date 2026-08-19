@@ -1,0 +1,104 @@
+<div class="schema-detail-page">
+  @if (loading()) {
+    <div class="loading">Cargando esquema...</div>
+  }
+
+  @if (!loading() && error()) {
+    <div class="error-message">
+      <h2>Esquema no encontrado</h2>
+      <p>No fue posible encontrar el esquema solicitado.</p>
+      <a routerLink="/esquemas"> ← Volver a esquemas </a>
+    </div>
+  }
+
+  @if (!loading() && !error() && schema()) {
+    <div class="schema-layout">
+      <aside class="schema-sidebar">
+        <div class="back-link">
+          <a routerLink="/esquemas"> ← Esquemas </a>
+        </div>
+
+        <div class="schema-header">
+          <div class="schema-header-main">
+            <div class="schema-title">
+              <span class="schema-slug">
+                {{ schema()!.slugPlayList }}
+              </span>
+
+              <h1>
+                {{ schema()!.name }}
+              </h1>
+
+              <p class="song-count">
+                {{ schema()!.songs.length }}
+                {{ schema()!.songs.length === 1 ? 'canto' : 'cantos' }}
+              </p>
+            </div>
+          </div>
+
+          <div class="export-buttons">
+            <button
+              type="button"
+              class="export-button pdf-button"
+              [class.loading-button]="generatingPdf()"
+              [disabled]="generatingPdf() || generatingWord()"
+              (click)="generatePdf()"
+              title="Generar PDF"
+            >
+              @if (generatingPdf()) {
+                <span class="button-spinner"></span>
+                <span> Generando... </span>
+              } @else {
+                <span class="button-icon"> PDF </span>
+                <span> PDF </span>
+              }
+            </button>
+
+            <button
+              type="button"
+              class="export-button word-button"
+              [class.loading-button]="generatingWord()"
+              [disabled]="generatingPdf() || generatingWord()"
+              (click)="generateWord()"
+              title="Generar Word"
+            >
+              @if (generatingWord()) {
+                <span class="button-spinner"></span>
+                <span> Generando... </span>
+              } @else {
+                <span class="button-icon"> DOC </span>
+                <span> Word </span>
+              }
+            </button>
+          </div>
+        </div>
+
+        <div class="song-list">
+          @for (song of schema()!.songs; track song.slug; let i = $index) {
+            <a
+              class="song-row"
+              [routerLink]="['/esquemas', schema()!.slugPlayList, 'canto', song.slug]"
+              routerLinkActive="selected"
+            >
+              <span class="song-number">
+                {{ i + 1 }}
+              </span>
+
+              <span class="song-name">
+                {{ song.name }}
+              </span>
+
+              <span class="song-author">
+                {{ getAuthors(song) }}
+              </span>
+            </a>
+          }
+        </div>
+      </aside>
+
+      <main class="song-detail-panel">
+        <router-outlet></router-outlet>
+      </main>
+    </div>
+  }
+</div>

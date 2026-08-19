@@ -1,0 +1,55 @@
+.song-card {
+  background: white;
+
+  padding: 30px;
+
+  border-radius: 18px;
+
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
+
+  transition: 0.3s;
+
+  text-align: center;
+}
+
+.song-card:hover {
+  transform: translateY(-8px);
+}
+
+.song-card__icon {
+  font-size: 3rem;
+
+  margin-bottom: 20px;
+}
+
+.song-card h3 {
+  margin-bottom: 15px;
+}
+
+.song-card span {
+  display: inline-block;
+
+  color: #d4af37;
+
+  font-weight: 600;
+
+  margin-bottom: 10px;
+}
+
+.song-card p {
+  color: #666;
+
+  margin-bottom: 25px;
+}
+
+.song-card button {
+  background: #d4af37;
+
+  border: none;
+
+  padding: 12px 24px;
+
+  border-radius: 30px;
+
+  cursor: pointer;
+}

@@ -1,0 +1,241 @@
+:host {
+  display: block;
+}
+
+/************************************************
+ ABOUT
+************************************************/
+
+.about-page {
+  margin-top: 92px;
+
+  min-height: calc(100vh - 92px);
+
+  padding: 25px 20px 15px;
+
+  background: linear-gradient(180deg, #faf7f0, #ffffff);
+}
+
+/************************************************
+ HEADER
+************************************************/
+
+.about-header {
+  max-width: 800px;
+
+  margin: auto;
+
+  text-align: center;
+}
+
+.section-label {
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  gap: 12px;
+}
+
+.section-label span {
+  width: 45px;
+
+  height: 1px;
+
+  background: #c89b3c;
+}
+
+.section-label p {
+  margin: 0;
+
+  color: #b4872a;
+
+  font-size: 11px;
+
+  letter-spacing: 5px;
+
+  font-weight: 600;
+}
+
+.about-header h1 {
+  margin: 10px 0 3px;
+
+  font-family: Georgia, 'Times New Roman', serif;
+
+  color: #10233b;
+
+  font-size: clamp(2.3rem, 4vw, 3.2rem);
+
+  line-height: 1;
+
+  font-weight: 500;
+}
+
+.about-header h2 {
+  margin: 0 0 10px;
+
+  color: #b4872a;
+
+  font-size: 1.15rem;
+
+  letter-spacing: 1px;
+
+  font-weight: 400;
+}
+
+.intro {
+  max-width: 700px;
+
+  margin: auto;
+
+  color: #555;
+
+  font-size: 0.9rem;
+
+  line-height: 1.45;
+}
+
+/************************************************
+ TARJETAS
+************************************************/
+
+.about-content {
+  max-width: 950px;
+
+  margin: 15px auto 0;
+
+  display: grid;
+
+  grid-template-columns: repeat(3, 1fr);
+
+  gap: 15px;
+}
+
+.card {
+  background: white;
+
+  padding: 12px 15px;
+
+  border-radius: 12px;
+
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
+}
+
+.card h3 {
+  margin: 0 0 8px;
+
+  color: #b4872a;
+
+  font-family: Georgia, serif;
+
+  font-size: 18px;
+}
+
+.card p {
+  margin: 0;
+
+  color: #555;
+
+  font-size: 0.85rem;
+
+  line-height: 1.4;
+}
+
+.card ul {
+  padding: 0;
+
+  margin: 0;
+
+  list-style: none;
+}
+
+.card li {
+  margin-bottom: 4px;
+
+  color: #555;
+
+  font-size: 0.8rem;
+
+  line-height: 1.25;
+}
+
+/************************************************
+ FRASE
+************************************************/
+
+.phrase {
+  margin: 12px auto 0;
+
+  text-align: center;
+}
+
+.phrase p {
+  margin: 0 0 3px;
+
+  color: #b4872a;
+
+  font-family: Georgia, serif;
+
+  font-size: 22px;
+}
+
+.phrase span {
+  color: #777;
+
+  font-size: 13px;
+}
+
+/************************************************
+ TABLET
+************************************************/
+
+@media (max-width: 900px) {
+  .about-content {
+    grid-template-columns: 1fr;
+
+    max-width: 600px;
+  }
+}
+
+/************************************************
+ MOVIL
+************************************************/
+
+@media (max-width: 576px) {
+  .about-page {
+    padding: 22px 15px 15px;
+  }
+
+  .section-label span {
+    width: 30px;
+  }
+
+  .section-label p {
+    font-size: 10px;
+
+    letter-spacing: 3px;
+  }
+
+  .about-header h1 {
+    font-size: 2.2rem;
+  }
+
+  .about-header h2 {
+    font-size: 1rem;
+  }
+
+  .intro {
+    font-size: 0.85rem;
+  }
+
+  .about-content {
+    margin-top: 12px;
+
+    gap: 12px;
+  }
+
+  .phrase p {
+    font-size: 20px;
+  }
+}

@@ -1,0 +1,85 @@
+<nav class="navbar" [class.scrolled]="scrolled()" [class.menu-open]="menuOpen()">
+  <div class="container">
+    <!-- =========================================
+         LOGO
+    ========================================== -->
+
+    <a routerLink="/" class="logo" (click)="closeMenu()">
+      <img src="assets/images/logo-getsemani.png" alt="Grupo Getsemaní" />
+    </a>
+
+    <!-- =========================================
+         MENU DESKTOP / MOVIL
+    ========================================== -->
+
+    <ul class="menu">
+      <li>
+        <a
+          routerLink="/"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeMenu()"
+        >
+          Inicio
+        </a>
+      </li>
+
+      <li>
+        <a routerLink="/cantos" routerLinkActive="active" (click)="closeMenu()"> Cantos </a>
+      </li>
+
+      <li>
+        <a routerLink="/esquemas" routerLinkActive="active" (click)="closeMenu()"> Esquemas </a>
+      </li>
+
+      <li>
+        <a routerLink="/recursos" routerLinkActive="active" (click)="closeMenu()"> Recursos </a>
+      </li>
+
+      <li>
+        <a routerLink="/servicios" routerLinkActive="active" (click)="closeMenu()"> Servicios </a>
+      </li>
+
+      <li>
+        <a routerLink="/nosotros" routerLinkActive="active" (click)="closeMenu()"> Nosotros </a>
+      </li>
+
+      <li>
+        <a routerLink="/contacto" routerLinkActive="active" (click)="closeMenu()"> Contacto </a>
+      </li>
+    </ul>
+
+    <!-- =========================================
+         DERECHA
+    ========================================== -->
+
+    <div class="right">
+      <button type="button" class="search" aria-label="Buscar">🔍</button>
+
+      <a routerLink="/acceder" class="login" (click)="closeMenu()"> Acceder </a>
+
+      <!-- HAMBURGUESA -->
+
+      <button
+        type="button"
+        class="menu-toggle"
+        [class.open]="menuOpen()"
+        [attr.aria-expanded]="menuOpen()"
+        aria-label="Abrir menú"
+        (click)="toggleMenu()"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- =========================================
+     FONDO PARA CERRAR EL MENU
+========================================== -->
+
+@if (menuOpen()) {
+  <div class="menu-overlay" (click)="closeMenu()"></div>
+}

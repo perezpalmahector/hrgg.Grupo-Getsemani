@@ -1,0 +1,203 @@
+:host {
+  display: block;
+}
+
+/************************************************
+ ABOUT HOME
+************************************************/
+
+.about {
+  margin-top: 92px;
+
+  padding: 45px 0;
+
+  background: #fff;
+}
+
+.about__container {
+  width: min(90%, 1200px);
+
+  margin: auto;
+
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 45px;
+
+  align-items: center;
+}
+
+/************************************************
+ IMAGEN
+************************************************/
+
+.about__image img {
+  width: 100%;
+
+  border-radius: 22px;
+
+  display: block;
+
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+}
+
+/************************************************
+ CONTENIDO
+************************************************/
+
+.about__content {
+  max-width: 520px;
+}
+
+.about__subtitle {
+  display: block;
+
+  color: #b4872a;
+
+  text-transform: uppercase;
+
+  letter-spacing: 5px;
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  margin-bottom: 10px;
+}
+
+.about h2 {
+  margin: 10px 0 15px;
+
+  color: #10233b;
+
+  font-family: Georgia, 'Times New Roman', serif;
+
+  font-size: clamp(2rem, 3vw, 3rem);
+
+  line-height: 1.1;
+
+  font-weight: 500;
+}
+
+.about p {
+  color: #555;
+
+  line-height: 1.6;
+
+  font-size: 0.95rem;
+
+  margin-bottom: 18px;
+}
+
+/************************************************
+ LISTA
+************************************************/
+
+.about ul {
+  list-style: none;
+
+  padding: 0;
+
+  margin: 0 0 22px;
+}
+
+.about li {
+  color: #555;
+
+  font-size: 0.9rem;
+
+  margin-bottom: 8px;
+
+  line-height: 1.4;
+}
+
+/************************************************
+ BOTON
+************************************************/
+
+.about__button {
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding: 11px 28px;
+
+  background: #c89b3c;
+
+  color: white;
+
+  text-decoration: none;
+
+  border-radius: 30px;
+
+  font-size: 15px;
+
+  font-weight: 600;
+
+  transition: 0.3s;
+}
+
+.about__button:hover {
+  background: #10233b;
+
+  transform: translateY(-2px);
+}
+
+/************************************************
+ TABLET
+************************************************/
+
+@media (max-width: 900px) {
+  .about {
+    padding: 35px 0;
+  }
+
+  .about__container {
+    grid-template-columns: 1fr;
+
+    gap: 30px;
+  }
+
+  .about__content {
+    max-width: none;
+
+    text-align: center;
+  }
+
+  .about ul {
+    display: inline-block;
+
+    text-align: left;
+  }
+}
+
+/************************************************
+ MOVIL
+************************************************/
+
+@media (max-width: 576px) {
+  .about {
+    margin-top: 92px;
+
+    padding: 25px 0;
+  }
+
+  .about__container {
+    width: 90%;
+  }
+
+  .about h2 {
+    font-size: 2rem;
+  }
+
+  .about p {
+    font-size: 0.9rem;
+  }
+
+  .about__image img {
+    border-radius: 16px;
+  }
+}

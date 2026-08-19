@@ -1,0 +1,572 @@
+:host {
+  display: block;
+}
+
+// =====================================================
+// NAVBAR
+// =====================================================
+
+.navbar {
+  position: fixed;
+
+  top: 0;
+  left: 0;
+
+  width: 100%;
+
+  z-index: 999;
+
+  background: rgba(255, 250, 244, 0.88);
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  border-bottom: 1px solid rgba(197, 154, 73, 0.15);
+
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.03);
+
+  transition:
+    background 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.navbar.scrolled {
+  background: rgba(255, 252, 248, 0.98);
+
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
+
+  border-bottom-color: rgba(197, 154, 73, 0.2);
+}
+
+// =====================================================
+// CONTENEDOR
+// =====================================================
+
+.container {
+  width: 100%;
+  max-width: 1400px;
+
+  height: 92px;
+
+  margin: auto;
+
+  padding: 0 36px;
+
+  box-sizing: border-box;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 30px;
+}
+
+// =====================================================
+// LOGO
+// =====================================================
+
+.logo {
+  display: flex;
+
+  align-items: center;
+
+  flex: 0 0 auto;
+}
+
+.logo img {
+  display: block;
+
+  height: 74px;
+  width: auto;
+
+  transition: transform 0.3s ease;
+}
+
+.logo:hover img {
+  transform: scale(1.02);
+}
+
+// =====================================================
+// MENU
+// =====================================================
+
+.menu {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: clamp(20px, 2.5vw, 42px);
+
+  list-style: none;
+
+  margin: 0;
+  padding: 0;
+
+  flex: 1;
+}
+
+.menu li {
+  margin: 0;
+  padding: 0;
+}
+
+.menu a {
+  position: relative;
+
+  display: block;
+
+  color: #1c2432;
+
+  text-decoration: none;
+
+  font-size: 15px;
+
+  font-weight: 600;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.6px;
+
+  white-space: nowrap;
+
+  transition: color 0.25s ease;
+}
+
+.menu a::after {
+  content: '';
+
+  position: absolute;
+
+  left: 0;
+  bottom: -10px;
+
+  width: 0;
+  height: 2px;
+
+  background: #c79a34;
+
+  transition: width 0.3s ease;
+}
+
+.menu a:hover {
+  color: #c79a34;
+}
+
+.menu a:hover::after,
+.menu a.active::after {
+  width: 100%;
+}
+
+.menu a.active {
+  color: #c79a34;
+}
+
+// =====================================================
+// DERECHA
+// =====================================================
+
+.right {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: flex-end;
+
+  gap: 14px;
+
+  flex: 0 0 auto;
+}
+
+// =====================================================
+// BUSCAR
+// =====================================================
+
+.search {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  padding: 0;
+
+  border: none;
+
+  background: transparent;
+
+  border-radius: 50%;
+
+  cursor: pointer;
+
+  color: #1c2432;
+
+  font-size: 22px;
+
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+.search:hover {
+  background: rgba(199, 154, 52, 0.12);
+
+  color: #c79a34;
+}
+
+// =====================================================
+// ACCEDER
+// =====================================================
+
+.login {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-height: 46px;
+
+  padding: 0 24px;
+
+  box-sizing: border-box;
+
+  border-radius: 999px;
+
+  background: #c79a34;
+
+  color: #fff;
+
+  text-decoration: none;
+
+  font-weight: 600;
+
+  white-space: nowrap;
+
+  box-shadow: 0 6px 18px rgba(199, 154, 52, 0.25);
+
+  transition:
+    background 0.3s ease,
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.login:hover {
+  background: #b78519;
+
+  transform: translateY(-2px);
+
+  box-shadow: 0 10px 24px rgba(199, 154, 52, 0.35);
+}
+
+// =====================================================
+// BOTON HAMBURGUESA
+// =====================================================
+
+.menu-toggle {
+  display: none;
+
+  position: relative;
+
+  width: 44px;
+  height: 44px;
+
+  padding: 0;
+
+  border: none;
+
+  background: transparent;
+
+  cursor: pointer;
+
+  border-radius: 10px;
+
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 5px;
+}
+
+.menu-toggle span {
+  display: block;
+
+  width: 23px;
+  height: 2px;
+
+  border-radius: 2px;
+
+  background: #1c2432;
+
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease;
+}
+
+// =====================================================
+// ANIMACION HAMBURGUESA -> X
+// =====================================================
+
+.menu-toggle.open span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.menu-toggle.open span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-toggle.open span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+// =====================================================
+// OVERLAY
+// =====================================================
+
+.menu-overlay {
+  display: none;
+}
+
+// =====================================================
+// TABLET
+// =====================================================
+
+@media (max-width: 1150px) {
+  .container {
+    padding: 0 24px;
+
+    gap: 20px;
+  }
+
+  .menu {
+    gap: 18px;
+  }
+
+  .menu a {
+    font-size: 13px;
+
+    letter-spacing: 0.4px;
+  }
+
+  .login {
+    padding: 0 18px;
+
+    font-size: 14px;
+  }
+}
+
+// =====================================================
+// TABLET PEQUEÑA / MOVIL
+// =====================================================
+
+@media (max-width: 900px) {
+  .container {
+    height: 82px;
+
+    padding: 0 20px;
+  }
+
+  .logo img {
+    height: 66px;
+  }
+
+  // Ocultamos menú horizontal
+
+  .menu {
+    position: fixed;
+
+    top: 82px;
+    left: 0;
+
+    width: 100%;
+
+    height: auto;
+
+    max-height: calc(100vh - 82px);
+
+    padding: 20px 25px 30px;
+
+    box-sizing: border-box;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: stretch;
+
+    justify-content: flex-start;
+
+    gap: 0;
+
+    background: rgba(255, 250, 244, 0.98);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    border-bottom: 1px solid rgba(197, 154, 73, 0.2);
+
+    box-shadow: 0 18px 35px rgba(0, 0, 0, 0.1);
+
+    overflow-y: auto;
+
+    opacity: 0;
+
+    visibility: hidden;
+
+    transform: translateY(-12px);
+
+    pointer-events: none;
+
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease,
+      visibility 0.25s ease;
+  }
+
+  // Menú abierto
+
+  .navbar.menu-open .menu {
+    opacity: 1;
+
+    visibility: visible;
+
+    transform: translateY(0);
+
+    pointer-events: auto;
+  }
+
+  .menu li {
+    width: 100%;
+  }
+
+  .menu a {
+    display: block;
+
+    width: 100%;
+
+    box-sizing: border-box;
+
+    padding: 16px 8px;
+
+    border-bottom: 1px solid rgba(197, 154, 73, 0.1);
+
+    font-size: 14px;
+
+    text-align: center;
+  }
+
+  .menu a::after {
+    display: none;
+  }
+
+  .menu a.active {
+    background: rgba(199, 154, 52, 0.08);
+
+    border-radius: 8px;
+  }
+
+  // El botón hamburguesa aparece
+
+  .menu-toggle {
+    display: flex;
+  }
+
+  // En móvil quitamos el botón Acceder
+  // del área superior porque estará en el menú
+
+  .login {
+    display: none;
+  }
+
+  .right {
+    gap: 5px;
+  }
+
+  // Overlay
+
+  .menu-overlay {
+    display: block;
+
+    position: fixed;
+
+    inset: 82px 0 0;
+
+    z-index: 998;
+
+    background: rgba(16, 35, 59, 0.12);
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    transition: opacity 0.25s ease;
+  }
+
+  .navbar.menu-open + .menu-overlay {
+    opacity: 1;
+
+    pointer-events: auto;
+  }
+}
+
+// =====================================================
+// MOVIL
+// =====================================================
+
+@media (max-width: 576px) {
+  .container {
+    height: 76px;
+
+    padding: 0 14px;
+  }
+
+  .logo img {
+    height: 60px;
+  }
+
+  .search {
+    width: 40px;
+    height: 40px;
+
+    font-size: 20px;
+  }
+
+  .menu-toggle {
+    width: 40px;
+    height: 40px;
+  }
+
+  .menu {
+    top: 76px;
+
+    max-height: calc(100vh - 76px);
+  }
+
+  .menu-overlay {
+    inset: 76px 0 0;
+  }
+}
+
+// =====================================================
+// TELEFONOS MUY PEQUEÑOS
+// =====================================================
+
+@media (max-width: 380px) {
+  .container {
+    padding: 0 10px;
+  }
+
+  .logo img {
+    height: 55px;
+  }
+
+  .menu {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+}

@@ -1,0 +1,241 @@
+:host {
+  display: block;
+}
+
+/************************************************
+ RESOURCES
+************************************************/
+
+.resources {
+  margin-top: 92px;
+
+  min-height: calc(100vh - 92px);
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  padding: 40px 20px;
+
+  background: #faf8f4;
+}
+
+.resources-content {
+  max-width: 800px;
+
+  text-align: center;
+}
+
+/************************************************
+ LABEL
+************************************************/
+
+.section-label {
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  gap: 15px;
+}
+
+.section-label span {
+  width: 60px;
+
+  height: 2px;
+
+  background: #c89b3c;
+
+  opacity: 0.6;
+}
+
+.section-label p {
+  margin: 0;
+
+  color: #b4872a;
+
+  letter-spacing: 6px;
+
+  font-size: 14px;
+
+  font-weight: 600;
+}
+
+/************************************************
+ TITULOS
+************************************************/
+
+.resources h1 {
+  margin: 18px 0 5px;
+
+  color: #10233b;
+
+  font-family: Georgia, 'Times New Roman', serif;
+
+  font-size: clamp(3rem, 5vw, 5rem);
+
+  font-weight: 500;
+
+  line-height: 0.95;
+}
+
+.resources h2 {
+  margin: 10px 0 20px;
+
+  color: #b4872a;
+
+  font-size: clamp(1rem, 2vw, 1.4rem);
+
+  letter-spacing: 2px;
+
+  font-weight: 400;
+}
+
+/************************************************
+ DIVIDER
+************************************************/
+
+.divider {
+  display: flex;
+
+  justify-content: center;
+
+  margin: 22px 0;
+}
+
+.divider span {
+  width: 150px;
+
+  height: 2px;
+
+  background: #c89b3c;
+
+  position: relative;
+}
+
+.divider span::after {
+  content: '✦';
+
+  position: absolute;
+
+  left: 50%;
+
+  top: -12px;
+
+  transform: translateX(-50%);
+
+  color: #c89b3c;
+
+  background: #faf8f4;
+
+  padding: 0 10px;
+}
+
+/************************************************
+ TEXTO
+************************************************/
+
+.intro {
+  max-width: 650px;
+
+  margin: 0 auto 30px;
+
+  color: #555;
+
+  font-size: 1.05rem;
+
+  line-height: 1.7;
+}
+
+/************************************************
+ BOTONES
+************************************************/
+
+.buttons {
+  display: flex;
+
+  justify-content: center;
+
+  gap: 18px;
+
+  flex-wrap: wrap;
+}
+
+.primary,
+.secondary {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  min-width: 220px;
+
+  height: 55px;
+
+  border-radius: 35px;
+
+  font-size: 16px;
+
+  font-weight: 600;
+
+  text-decoration: none;
+
+  transition: 0.3s;
+}
+
+.primary {
+  background: #c89b3c;
+
+  color: white;
+}
+
+.primary:hover {
+  transform: translateY(-3px);
+
+  box-shadow: 0 10px 25px rgba(200, 155, 60, 0.35);
+}
+
+.secondary {
+  background: white;
+
+  color: #b4872a;
+
+  border: 2px solid #c89b3c;
+}
+
+.secondary:hover {
+  background: #c89b3c;
+
+  color: white;
+}
+
+/************************************************
+ MOVIL
+************************************************/
+
+@media (max-width: 576px) {
+  .resources {
+    padding: 25px 15px;
+  }
+
+  .resources h1 {
+    font-size: 3rem;
+  }
+
+  .section-label span {
+    width: 35px;
+  }
+
+  .buttons {
+    flex-direction: column;
+  }
+
+  .primary,
+  .secondary {
+    width: 100%;
+  }
+}

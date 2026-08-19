@@ -1,0 +1,32 @@
+<section class="services">
+  <div class="container">
+    <div class="services-header">
+      <h1>Nuestros servicios</h1>
+
+      <h2>Servimos a la Iglesia mediante la música</h2>
+
+      <p>
+        Grupo Getsemaní acompaña celebraciones litúrgicas y ofrece recursos para coros parroquiales,
+        ministerios de música y comunidades católicas.
+      </p>
+    </div>
+
+    <div class="cards">
+      @for (service of services; track service.title) {
+        <article class="card">
+          <div class="icon">
+            {{ service.icon }}
+          </div>
+
+          <h3>
+            {{ service.title }}
+          </h3>
+
+          <p>
+            {{ service.description }}
+          </p>
+        </article>
+      }
+    </div>
+  </div>
+</section>

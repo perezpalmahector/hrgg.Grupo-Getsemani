@@ -1,0 +1,221 @@
+.songs-page {
+  min-height: 100vh;
+  padding: 70px 20px 60px;
+  background: linear-gradient(180deg, #faf7f0 0%, #ffffff 45%);
+}
+
+/* HEADER */
+
+.songs-header {
+  max-width: 900px;
+  margin: 0 auto 50px;
+  text-align: center;
+}
+
+.section-label {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.section-label span {
+  width: 55px;
+  height: 1px;
+  background: #b8892e;
+}
+
+.section-label p {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 6px;
+  color: #806020;
+}
+
+h1 {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 52px;
+  font-weight: 400;
+  letter-spacing: 5px;
+  color: #111827;
+}
+
+.ornament {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 25px 0;
+  color: #b8892e;
+}
+
+.ornament span {
+  width: 90px;
+  height: 1px;
+  background: #b8892e;
+}
+
+.description {
+  max-width: 650px;
+  margin: auto;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 18px;
+  line-height: 1.7;
+  color: #555;
+}
+
+/* FILTROS */
+
+.filters {
+  max-width: 1000px;
+  margin: 30px auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 14px;
+  align-items: center;
+}
+
+.search-box {
+  width: 100%;
+}
+
+input,
+select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 20px;
+  border-radius: 30px;
+  border: 1px solid #d8c58a;
+  background: #fff;
+  font-size: 16px;
+  outline: none;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+input:focus,
+select:focus {
+  border-color: #b8892e;
+  box-shadow: 0 0 8px rgba(184, 137, 46, 0.25);
+}
+
+.category-box {
+  width: 100%;
+}
+
+.category-box select {
+  cursor: pointer;
+  color: #555;
+  appearance: auto;
+}
+
+/* TOTAL */
+
+.total {
+  max-width: 1000px;
+  margin: 20px auto;
+  color: #555;
+  font-size: 18px;
+}
+
+/* TABLA */
+
+table {
+  width: 90%;
+  max-width: 1000px;
+  margin: 35px auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(184, 137, 46, 0.25);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+thead {
+  background: #b8892e;
+  color: white;
+}
+
+th {
+  padding: 16px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+td {
+  padding: 15px 16px;
+  border-bottom: 1px solid #eee;
+  color: #333;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* FILA COMPLETA COMO LINK */
+
+.song-row {
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    transform 0.2s ease;
+}
+
+.song-row:hover {
+  background: #fff6dc;
+}
+
+.song-row:hover td {
+  color: #8c6b1f;
+}
+
+/* SIN RESULTADOS */
+
+.empty {
+  text-align: center;
+  color: #777;
+  margin-top: 30px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .songs-page {
+    padding: 40px 12px;
+  }
+
+  h1 {
+    font-size: 34px;
+    letter-spacing: 3px;
+  }
+
+  .description {
+    font-size: 16px;
+  }
+
+  .filters {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  input,
+  select {
+    font-size: 15px;
+  }
+
+  table {
+    width: 100%;
+    font-size: 14px;
+  }
+
+  th,
+  td {
+    padding: 10px;
+  }
+}

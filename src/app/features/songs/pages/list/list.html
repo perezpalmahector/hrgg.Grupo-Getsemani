@@ -1,0 +1,79 @@
+<div class="songs-page">
+  <section class="songs-header">
+    <div class="section-label">
+      <span></span>
+      <p>GRUPO</p>
+      <span></span>
+    </div>
+
+    <h1>LISTA DE CANTOS</h1>
+
+    <div class="ornament">
+      <span></span>
+      ✦
+      <span></span>
+    </div>
+
+    <p class="description">
+      Explora cantos católicos para coros, ministerios y comunidades que desean servir a Dios a
+      través de la música.
+    </p>
+  </section>
+
+  <div class="filters">
+    <div class="search-box">
+      <input
+        type="text"
+        placeholder="Buscar por nombre del canto"
+        [value]="search()"
+        (input)="onSearch($event)"
+      />
+    </div>
+
+    <div class="category-box">
+      <select [value]="selectedCategory()" (change)="onCategoryChange($event)">
+        <option value="">Todas las categorías</option>
+
+        @for (category of categories(); track category) {
+          <option [value]="category">
+            {{ category }}
+          </option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <h3 class="total">Total de cantos: {{ filteredSongs().length }}</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Autores</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (song of filteredSongs(); track song.id) {
+        <tr class="song-row" (click)="openSong(song.slug)">
+          <td>
+            {{ song.slug }}
+          </td>
+
+          <td>
+            {{ song.name }}
+          </td>
+
+          <td>
+            {{ getAuthors(song) }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  @if (filteredSongs().length === 0) {
+    <p class="empty">No se encontraron resultados.</p>
+  }
+</div>

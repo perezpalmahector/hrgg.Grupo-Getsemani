@@ -1,0 +1,281 @@
+:host {
+  display: block;
+}
+
+/************************************************
+ SERVICES
+************************************************/
+
+.services {
+  margin-top: 92px;
+
+  min-height: calc(100vh - 92px);
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  padding: 40px 20px;
+
+  background: #faf8f4;
+}
+
+.services-content {
+  width: 100%;
+
+  max-width: 850px;
+
+  text-align: center;
+}
+
+/************************************************
+ LABEL
+************************************************/
+
+.section-label {
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  gap: 18px;
+
+  margin-bottom: 18px;
+}
+
+.section-label span:first-child {
+  color: #b4872a;
+
+  letter-spacing: 8px;
+
+  font-size: 14px;
+
+  font-weight: 600;
+}
+
+.section-label .line {
+  width: 70px;
+
+  height: 2px;
+
+  background: #c89b3c;
+
+  opacity: 0.6;
+}
+
+/************************************************
+ TITULOS
+************************************************/
+
+.services h1 {
+  margin: 0;
+
+  color: #10233b;
+
+  font-family: Georgia, 'Times New Roman', serif;
+
+  font-size: clamp(3.5rem, 5vw, 5rem);
+
+  line-height: 0.95;
+
+  font-weight: 500;
+}
+
+.services h2 {
+  margin: 14px 0 20px;
+
+  color: #b4872a;
+
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+
+  letter-spacing: 2px;
+
+  font-weight: 400;
+}
+
+/************************************************
+ DIVIDER
+************************************************/
+
+.divider {
+  display: flex;
+
+  justify-content: center;
+
+  margin: 22px 0;
+}
+
+.divider span {
+  width: 160px;
+
+  height: 2px;
+
+  background: #c89b3c;
+
+  position: relative;
+}
+
+.divider span::after {
+  content: '✦';
+
+  position: absolute;
+
+  left: 50%;
+
+  top: -12px;
+
+  transform: translateX(-50%);
+
+  color: #c89b3c;
+
+  background: #faf8f4;
+
+  padding: 0 10px;
+
+  font-size: 18px;
+}
+
+/************************************************
+ TEXTO
+************************************************/
+
+.services p {
+  max-width: 650px;
+
+  margin: 0 auto 28px;
+
+  color: #555;
+
+  font-size: 1.05rem;
+
+  line-height: 1.7;
+}
+
+/************************************************
+ BOTONES
+************************************************/
+
+.buttons {
+  display: flex;
+
+  justify-content: center;
+
+  gap: 18px;
+
+  flex-wrap: wrap;
+}
+
+.primary,
+.secondary {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 10px;
+
+  min-width: 220px;
+
+  height: 55px;
+
+  border-radius: 35px;
+
+  font-size: 16px;
+
+  font-weight: 600;
+
+  text-decoration: none;
+
+  transition: 0.3s;
+}
+
+.primary {
+  background: #c89b3c;
+
+  color: white;
+}
+
+.primary:hover {
+  transform: translateY(-3px);
+
+  box-shadow: 0 10px 25px rgba(200, 155, 60, 0.35);
+}
+
+.secondary {
+  background: white;
+
+  color: #b4872a;
+
+  border: 2px solid #c89b3c;
+}
+
+.secondary:hover {
+  background: #c89b3c;
+
+  color: white;
+}
+
+/************************************************
+ TABLET
+************************************************/
+
+@media (max-width: 900px) {
+  .services {
+    padding: 30px 20px;
+  }
+}
+
+/************************************************
+ MOVIL
+************************************************/
+
+@media (max-width: 576px) {
+  .services {
+    margin-top: 92px;
+
+    min-height: auto;
+
+    padding: 35px 15px;
+  }
+
+  .section-label {
+    gap: 10px;
+  }
+
+  .section-label span:first-child {
+    font-size: 12px;
+
+    letter-spacing: 5px;
+  }
+
+  .section-label .line {
+    width: 40px;
+  }
+
+  .services h1 {
+    font-size: 3rem;
+  }
+
+  .services h2 {
+    font-size: 1rem;
+  }
+
+  .services p {
+    font-size: 0.95rem;
+
+    line-height: 1.6;
+  }
+
+  .buttons {
+    flex-direction: column;
+  }
+
+  .primary,
+  .secondary {
+    width: 100%;
+  }
+}

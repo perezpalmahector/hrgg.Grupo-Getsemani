@@ -1,0 +1,145 @@
+<div class="schemas-page">
+  <!-- =========================================
+       ENCABEZADO
+  ========================================== -->
+  <section class="schemas-header">
+    <div class="section-label">
+      <span></span>
+      <p>GRUPO GETSEMANÍ</p>
+      <span></span>
+    </div>
+    <h1>ESQUEMAS</h1>
+    <div class="ornament">
+      <span></span>
+      ✦
+      <span></span>
+    </div>
+    <p class="description">
+      Repertorios y esquemas de cantos preparados para celebraciones, tiempos litúrgicos y
+      diferentes momentos de nuestra vida comunitaria.
+    </p>
+  </section>
+  <!-- =========================================
+       BUSCADOR
+  ========================================== -->
+  <div class="search-box">
+    <input type="text" placeholder="Buscar esquema o repertorio..." (input)="onSearch($event)" />
+  </div>
+  <!-- =========================================
+       TOTAL
+  ========================================== -->
+  @if (search().trim() === '') {
+    <p class="total">Total de esquemas: {{ schemas().length }}</p>
+  }
+  <!-- =========================================
+       CARDS
+  ========================================== -->
+  <section class="schemas-grid">
+    @for (schema of filteredSchemas(); track schema.slugPlayList) {
+      <article class="schema-card">
+        <!-- =====================================
+             CABECERA CARD
+        ====================================== -->
+        <div class="schema-card-header">
+          <div class="schema-title">
+            <!-- SLUG -->
+            <div class="schema-slug">
+              {{ schema.slugPlayList }}
+            </div>
+            <!-- NOMBRE DEL ESQUEMA -->
+            <a [routerLink]="['/esquemas', schema.slugPlayList]" class="schema-link">
+              {{ schema.name }}
+            </a>
+            <!-- TOTAL DE CANTOS -->
+            <p class="song-count">
+              {{ schema.songs.length }}
+              {{ schema.songs.length === 1 ? 'canto' : 'cantos' }}
+            </p>
+            <!-- =================================
+                 BOTONES PDF / WORD
+            ================================== -->
+            <div class="schema-export-buttons">
+              <!-- PDF -->
+              <button
+                type="button"
+                class="export-button pdf-button"
+                (click)="generateSchemaPdf(schema)"
+                [disabled]="
+                  generatingPdf() === schema.slugPlayList ||
+                  generatingWord() === schema.slugPlayList
+                "
+              >
+                @if (generatingPdf() === schema.slugPlayList) {
+                  <span>Generando...</span>
+                } @else {
+                  <span>Generar PDF</span>
+                }
+              </button>
+              <!-- WORD -->
+              <button
+                type="button"
+                class="export-button word-button"
+                (click)="generateSchemaWord(schema)"
+                [disabled]="
+                  generatingPdf() === schema.slugPlayList ||
+                  generatingWord() === schema.slugPlayList
+                "
+              >
+                @if (generatingWord() === schema.slugPlayList) {
+                  <span>Generando...</span>
+                } @else {
+                  <span>Generar Word</span>
+                }
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- =====================================
+             CONTROL MOSTRAR / OCULTAR CANTOS
+        ====================================== -->
+        <div class="schema-toggle">
+          <button
+            type="button"
+            class="toggle-button"
+            (click)="toggleSongs(schema.slugPlayList)"
+            [attr.aria-expanded]="isSongsExpanded(schema.slugPlayList)"
+          >
+            <span>
+              {{ isSongsExpanded(schema.slugPlayList) ? 'Ocultar cantos' : 'Mostrar cantos' }}
+            </span>
+            <span class="toggle-icon" [class.open]="isSongsExpanded(schema.slugPlayList)"> ▼ </span>
+          </button>
+        </div>
+        <!-- =====================================
+             LISTADO DE CANTOS
+        ====================================== -->
+        @if (isSongsExpanded(schema.slugPlayList)) {
+          <div class="song-list">
+            @for (song of schema.songs; track song.slug; let i = $index) {
+              <div class="song-row">
+                <!-- NÚMERO -->
+                <span class="song-order">
+                  {{ i + 1 }}
+                </span>
+                <!-- NOMBRE -->
+                <span class="song-name">
+                  {{ song.name }}
+                </span>
+                <!-- AUTOR -->
+                <span class="song-author">
+                  {{ getAuthors(song) }}
+                </span>
+              </div>
+            }
+          </div>
+        }
+      </article>
+    }
+  </section>
+  <!-- =========================================
+       SIN RESULTADOS
+  ========================================== -->
+  @if (search().trim() !== '' && filteredSchemas().length === 0) {
+    <p class="empty">No se encontraron esquemas.</p>
+  }
+</div>

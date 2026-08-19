@@ -1,0 +1,27 @@
+<section class="about">
+  <div class="about__container">
+    <div class="about__image">
+      <img src="assets/images/about.jpg" alt="Grupo Getsemaní" />
+    </div>
+
+    <div class="about__content">
+      <span class="about__subtitle"> Nuestra misión </span>
+
+      <h2>¿Por qué Grupo Getsemaní?</h2>
+
+      <p>
+        Grupo Getsemaní nace con el propósito de compartir la música católica como un medio de
+        evangelización. Queremos apoyar a coros parroquiales, ministerios de música y comunidades
+        con recursos útiles para servir mejor a Dios.
+      </p>
+
+      <ul>
+        @for (item of benefits; track item) {
+          <li>✓ {{ item }}</li>
+        }
+      </ul>
+
+      <a routerLink="/nosotros" class="about__button">Conoce más</a>
+    </div>
+  </div>
+</section>
