@@ -1,145 +1,257 @@
 <div class="schemas-page">
-  <!-- =========================================
+  <!-- =====================================================
        ENCABEZADO
-  ========================================== -->
+  ====================================================== -->
+
   <section class="schemas-header">
     <div class="section-label">
       <span></span>
       <p>GRUPO GETSEMANÍ</p>
       <span></span>
     </div>
+
     <h1>ESQUEMAS</h1>
+
     <div class="ornament">
       <span></span>
       ✦
       <span></span>
     </div>
+
     <p class="description">
-      Repertorios y esquemas de cantos preparados para celebraciones, tiempos litúrgicos y
-      diferentes momentos de nuestra vida comunitaria.
+      Consulta los esquemas disponibles y crea tus propios esquemas de cantos para cada celebración
+      o servicio.
     </p>
   </section>
-  <!-- =========================================
-       BUSCADOR
-  ========================================== -->
-  <div class="search-box">
-    <input type="text" placeholder="Buscar esquema o repertorio..." (input)="onSearch($event)" />
+
+  <!-- =====================================================
+       ACCIONES
+  ====================================================== -->
+
+  <div class="actions">
+    <button type="button" class="create-button" (click)="createSchema()">
+      <span class="plus">+</span>
+      Crear nuevo esquema
+    </button>
   </div>
-  <!-- =========================================
+
+  <!-- =====================================================
+       BUSCADOR
+  ====================================================== -->
+
+  <div class="search-box">
+    <input
+      type="text"
+      placeholder="Buscar esquema, repertorio o canto..."
+      [value]="search()"
+      (input)="onSearch($event)"
+      autocomplete="off"
+    />
+  </div>
+
+  <!-- =====================================================
        TOTAL
-  ========================================== -->
+  ====================================================== -->
+
   @if (search().trim() === '') {
     <p class="total">Total de esquemas: {{ schemas().length }}</p>
+  } @else {
+    <p class="total">
+      {{ filteredSchemas().length }}
+      {{ filteredSchemas().length === 1 ? 'resultado' : 'resultados' }}
+    </p>
   }
-  <!-- =========================================
-       CARDS
-  ========================================== -->
-  <section class="schemas-grid">
-    @for (schema of filteredSchemas(); track schema.slugPlayList) {
-      <article class="schema-card">
-        <!-- =====================================
-             CABECERA CARD
-        ====================================== -->
-        <div class="schema-card-header">
-          <div class="schema-title">
-            <!-- SLUG -->
-            <div class="schema-slug">
-              {{ schema.slugPlayList }}
-            </div>
-            <!-- NOMBRE DEL ESQUEMA -->
-            <a [routerLink]="['/esquemas', schema.slugPlayList]" class="schema-link">
-              {{ schema.name }}
-            </a>
-            <!-- TOTAL DE CANTOS -->
-            <p class="song-count">
-              {{ schema.songs.length }}
-              {{ schema.songs.length === 1 ? 'canto' : 'cantos' }}
-            </p>
-            <!-- =================================
-                 BOTONES PDF / WORD
-            ================================== -->
-            <div class="schema-export-buttons">
-              <!-- PDF -->
-              <button
-                type="button"
-                class="export-button pdf-button"
-                (click)="generateSchemaPdf(schema)"
-                [disabled]="
-                  generatingPdf() === schema.slugPlayList ||
-                  generatingWord() === schema.slugPlayList
-                "
-              >
-                @if (generatingPdf() === schema.slugPlayList) {
-                  <span>Generando...</span>
+
+  <!-- =====================================================
+       CARGANDO
+  ====================================================== -->
+
+  @if (loading()) {
+    <div class="state-message">
+      <p>Cargando esquemas...</p>
+    </div>
+  }
+
+  <!-- =====================================================
+       ERROR
+  ====================================================== -->
+
+  @if (!loading() && errorMessage()) {
+    <div class="state-message warning">
+      <p>{{ errorMessage() }}</p>
+    </div>
+  }
+
+  <!-- =====================================================
+       LISTA
+  ====================================================== -->
+
+  @if (!loading() && filteredSchemas().length > 0) {
+    <section class="schemas-grid">
+      @for (schema of filteredSchemas(); track getSchemaSlug(schema)) {
+        <article class="schema-card" [class.custom-schema]="isUserSchema(schema)">
+          <!-- =============================================
+               CABECERA
+          ============================================== -->
+
+          <div class="schema-card-header">
+            <div class="schema-title">
+              <!-- TIPO -->
+
+              <div class="schema-type">
+                @if (isUserSchema(schema)) {
+                  <span class="custom-badge"> Mi esquema </span>
                 } @else {
-                  <span>Generar PDF</span>
+                  <span class="normal-badge"> Esquema </span>
                 }
-              </button>
-              <!-- WORD -->
-              <button
-                type="button"
-                class="export-button word-button"
-                (click)="generateSchemaWord(schema)"
-                [disabled]="
-                  generatingPdf() === schema.slugPlayList ||
-                  generatingWord() === schema.slugPlayList
-                "
-              >
-                @if (generatingWord() === schema.slugPlayList) {
-                  <span>Generando...</span>
-                } @else {
-                  <span>Generar Word</span>
-                }
-              </button>
-            </div>
-          </div>
-        </div>
-        <!-- =====================================
-             CONTROL MOSTRAR / OCULTAR CANTOS
-        ====================================== -->
-        <div class="schema-toggle">
-          <button
-            type="button"
-            class="toggle-button"
-            (click)="toggleSongs(schema.slugPlayList)"
-            [attr.aria-expanded]="isSongsExpanded(schema.slugPlayList)"
-          >
-            <span>
-              {{ isSongsExpanded(schema.slugPlayList) ? 'Ocultar cantos' : 'Mostrar cantos' }}
-            </span>
-            <span class="toggle-icon" [class.open]="isSongsExpanded(schema.slugPlayList)"> ▼ </span>
-          </button>
-        </div>
-        <!-- =====================================
-             LISTADO DE CANTOS
-        ====================================== -->
-        @if (isSongsExpanded(schema.slugPlayList)) {
-          <div class="song-list">
-            @for (song of schema.songs; track song.slug; let i = $index) {
-              <div class="song-row">
-                <!-- NÚMERO -->
-                <span class="song-order">
-                  {{ i + 1 }}
+              </div>
+
+              <!-- SLUG -->
+
+              <div class="schema-slug">
+                {{ getSchemaSlug(schema) }}
+              </div>
+
+              <!-- NOMBRE -->
+
+              <a [routerLink]="['/esquemas', getSchemaSlug(schema)]" class="schema-link">
+                {{ getSchemaName(schema) }}
+              </a>
+
+              <!-- INFORMACIÓN -->
+
+              <div class="schema-info">
+                <span class="song-count">
+                  {{ getSongCount(schema) }}
+                  {{ getSongCount(schema) === 1 ? 'canto' : 'cantos' }}
                 </span>
-                <!-- NOMBRE -->
-                <span class="song-name">
-                  {{ song.name }}
-                </span>
-                <!-- AUTOR -->
-                <span class="song-author">
-                  {{ getAuthors(song) }}
+
+                <span class="separator">•</span>
+
+                <span>
+                  {{ getSchemaType(schema) }}
                 </span>
               </div>
-            }
+
+              <!-- =========================================
+                   EXPORTAR
+              ========================================== -->
+
+              @if (isNormalSchema(schema)) {
+                <div class="schema-export-buttons">
+                  <button
+                    type="button"
+                    class="export-button pdf-button"
+                    (click)="generateSchemaPdf(schema, $event)"
+                    [disabled]="
+                      generatingPdf() === getSchemaSlug(schema) ||
+                      generatingWord() === getSchemaSlug(schema)
+                    "
+                  >
+                    @if (generatingPdf() === getSchemaSlug(schema)) {
+                      <span>Generando...</span>
+                    } @else {
+                      <span>Generar PDF</span>
+                    }
+                  </button>
+
+                  <button
+                    type="button"
+                    class="export-button word-button"
+                    (click)="generateSchemaWord(schema, $event)"
+                    [disabled]="
+                      generatingPdf() === getSchemaSlug(schema) ||
+                      generatingWord() === getSchemaSlug(schema)
+                    "
+                  >
+                    @if (generatingWord() === getSchemaSlug(schema)) {
+                      <span>Generando...</span>
+                    } @else {
+                      <span>Generar Word</span>
+                    }
+                  </button>
+                </div>
+              }
+            </div>
           </div>
-        }
-      </article>
-    }
-  </section>
-  <!-- =========================================
+
+          <!-- =============================================
+               MOSTRAR / OCULTAR CANTOS
+          ============================================== -->
+
+          <div class="schema-toggle">
+            <button
+              type="button"
+              class="toggle-button"
+              (click)="toggleSongs(getSchemaSlug(schema), $event)"
+              [attr.aria-expanded]="isSongsExpanded(getSchemaSlug(schema))"
+            >
+              <span>
+                {{ isSongsExpanded(getSchemaSlug(schema)) ? 'Ocultar cantos' : 'Mostrar cantos' }}
+              </span>
+
+              <span class="toggle-icon" [class.open]="isSongsExpanded(getSchemaSlug(schema))">
+                ▼
+              </span>
+            </button>
+          </div>
+
+          <!-- =============================================
+               CANTOS
+          ============================================== -->
+
+          @if (isSongsExpanded(getSchemaSlug(schema))) {
+            <div class="song-list">
+              @if (getSongs(schema).length === 0) {
+                <div class="empty-songs">
+                  <p>Este esquema no tiene cantos.</p>
+                </div>
+              } @else {
+                @for (song of getSongs(schema); track song.slug; let i = $index) {
+                  <div class="song-row">
+                    <span class="song-order">
+                      {{ i + 1 }}
+                    </span>
+
+                    <span class="song-name">
+                      {{ song.name }}
+                    </span>
+
+                    <span class="song-author">
+                      {{ getAuthors(song) }}
+                    </span>
+                  </div>
+                }
+              }
+            </div>
+          }
+        </article>
+      }
+    </section>
+  }
+
+  <!-- =====================================================
        SIN RESULTADOS
-  ========================================== -->
-  @if (search().trim() !== '' && filteredSchemas().length === 0) {
-    <p class="empty">No se encontraron esquemas.</p>
+  ====================================================== -->
+
+  @if (!loading() && filteredSchemas().length === 0) {
+    <section class="empty-state">
+      <div class="empty-icon">✦</div>
+
+      @if (search().trim() !== '') {
+        <h2>No se encontraron esquemas</h2>
+
+        <p>No hay esquemas que coincidan con tu búsqueda.</p>
+      } @else {
+        <h2>No hay esquemas</h2>
+
+        <p>Todavía no existen esquemas disponibles. Puedes crear el primero.</p>
+      }
+
+      <button type="button" class="create-button" (click)="createSchema()">
+        <span class="plus">+</span>
+        Crear nuevo esquema
+      </button>
+    </section>
   }
 </div>

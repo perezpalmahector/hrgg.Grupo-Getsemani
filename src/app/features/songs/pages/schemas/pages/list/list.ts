@@ -1,6 +1,12 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+
+import {
+  CustomSchema,
+  CustomSchemaService,
+  CustomSchemaSong,
+} from '../../../../services/custom-schema.service';
 
 import { SchemaPdfService } from '../../../../services/schema-pdf.service';
 import { SchemaWordService } from '../../../../services/schema-word.service';
@@ -9,61 +15,67 @@ interface Author {
   name: string;
 }
 
-interface SchemaSong {
+interface NormalSchemaSong {
   id: number;
   slug: string;
   name: string;
   authors: Author[];
 }
 
-interface Schema {
+interface NormalSchema {
   playId: number;
   slugPlayList: string;
   name: string;
-  songs: SchemaSong[];
+  description?: string;
+  songs: NormalSchemaSong[];
 }
+
+type SchemaItem = NormalSchema | CustomSchema;
+
+type SchemaSong = NormalSchemaSong | CustomSchemaSong;
 
 @Component({
   selector: 'app-list',
   standalone: true,
+
   imports: [RouterLink],
+
   templateUrl: './list.html',
   styleUrl: './list.scss',
 })
 export class List implements OnInit {
-  schemas = signal<Schema[]>([]);
+  /* =========================================================
+     DATOS
+  ========================================================= */
 
-  filteredSchemas = signal<Schema[]>([]);
+  schemas = signal<SchemaItem[]>([]);
+
+  filteredSchemas = signal<SchemaItem[]>([]);
 
   search = signal('');
 
-  /*
-   * ============================================================
-   * ESTADO PDF
-   * ============================================================
-   *
-   * Ahora utilizamos slugPlayList como identificador.
-   */
+  loading = signal(true);
+
+  errorMessage = signal('');
+
+  /* =========================================================
+     EXPORTACIÓN
+  ========================================================= */
+
   generatingPdf = signal<string | null>(null);
 
-  /*
-   * ============================================================
-   * ESTADO WORD
-   * ============================================================
-   */
   generatingWord = signal<string | null>(null);
 
-  /*
-   * ============================================================
-   * CANTOS EXPANDIDOS
-   * ============================================================
-   *
-   * Se guardan los slugPlayList de los esquemas abiertos.
-   */
+  /* =========================================================
+     CANTOS EXPANDIDOS
+  ========================================================= */
+
   expandedSchemas = signal<Set<string>>(new Set<string>());
 
   constructor(
     private readonly http: HttpClient,
+    private readonly router: Router,
+    private readonly customSchemaService: CustomSchemaService,
     private readonly schemaPdfService: SchemaPdfService,
     private readonly schemaWordService: SchemaWordService,
   ) {}
@@ -72,57 +84,107 @@ export class List implements OnInit {
     this.loadSchemas();
   }
 
-  /*
-   * ============================================================
-   * CARGAR ESQUEMAS
-   * ============================================================
-   */
+  /* =========================================================
+     CARGAR ESQUEMAS
+  ========================================================= */
 
   private loadSchemas(): void {
-    this.http.get<Schema[]>('/assets/data/list-schemas.json').subscribe({
-      next: (schemas) => {
-        this.schemas.set(schemas);
+    this.loading.set(true);
 
-        this.filteredSchemas.set(schemas);
+    this.errorMessage.set('');
+
+    this.http.get<NormalSchema[]>('/assets/data/list-schemas.json').subscribe({
+      next: (data) => {
+        const normalSchemas = Array.isArray(data) ? data : [];
+
+        const customSchemas = this.customSchemaService.getAll();
+
+        /*
+         * Primero los esquemas originales y después
+         * los creados por el usuario.
+         */
+        const allSchemas: SchemaItem[] = [...normalSchemas, ...customSchemas];
+
+        this.schemas.set(allSchemas);
+
+        this.applySearch(allSchemas, this.search());
+
+        this.loading.set(false);
       },
 
       error: (error: unknown) => {
         console.error('Error cargando los esquemas:', error);
 
-        this.schemas.set([]);
+        const customSchemas = this.customSchemaService.getAll();
 
-        this.filteredSchemas.set([]);
+        this.schemas.set(customSchemas);
+
+        this.applySearch(customSchemas, this.search());
+
+        this.errorMessage.set(
+          customSchemas.length > 0
+            ? 'No se pudieron cargar algunos esquemas originales.'
+            : 'No se pudieron cargar los esquemas.',
+        );
+
+        this.loading.set(false);
       },
     });
   }
 
-  /*
-   * ============================================================
-   * BUSCAR
-   * ============================================================
-   */
+  /* =========================================================
+     CREAR ESQUEMA
+  ========================================================= */
+
+  createSchema(): void {
+    this.router.navigate(['/esquemas/createschema']);
+  }
+
+  /* =========================================================
+     RECARGAR
+  ========================================================= */
+
+  refreshSchemas(): void {
+    this.loadSchemas();
+  }
+
+  /* =========================================================
+     BUSCAR
+  ========================================================= */
 
   onSearch(event: Event): void {
     const input = event.target as HTMLInputElement;
 
-    const value = input.value ?? '';
+    const value = input?.value ?? '';
 
     this.search.set(value);
 
+    this.applySearch(this.schemas(), value);
+  }
+
+  /* =========================================================
+     APLICAR BÚSQUEDA
+  ========================================================= */
+
+  private applySearch(schemas: SchemaItem[], value: string): void {
     const normalizedSearch = value.trim().toLowerCase();
 
     if (!normalizedSearch) {
-      this.filteredSchemas.set(this.schemas());
+      this.filteredSchemas.set(schemas);
 
       return;
     }
 
-    const filtered = this.schemas().filter((schema) => {
-      const schemaName = schema.name?.toLowerCase() ?? '';
+    const filtered = schemas.filter((schema) => {
+      const name = this.getSchemaName(schema).toLowerCase();
 
-      const schemaSlug = schema.slugPlayList?.toLowerCase() ?? '';
+      const slug = this.getSchemaSlug(schema).toLowerCase();
 
-      const songsMatch = schema.songs?.some((song) => {
+      const type = this.getSchemaType(schema).toLowerCase();
+
+      const songs = this.getSongs(schema);
+
+      const songsMatch = songs.some((song) => {
         const songName = song.name?.toLowerCase() ?? '';
 
         const songSlug = song.slug?.toLowerCase() ?? '';
@@ -131,22 +193,83 @@ export class List implements OnInit {
       });
 
       return (
-        schemaName.includes(normalizedSearch) ||
-        schemaSlug.includes(normalizedSearch) ||
-        Boolean(songsMatch)
+        name.includes(normalizedSearch) ||
+        slug.includes(normalizedSearch) ||
+        type.includes(normalizedSearch) ||
+        songsMatch
       );
     });
 
     this.filteredSchemas.set(filtered);
   }
 
-  /*
-   * ============================================================
-   * MOSTRAR / OCULTAR CANTOS
-   * ============================================================
-   */
+  /* =========================================================
+     IDENTIFICADOR
+  ========================================================= */
 
-  toggleSongs(slugPlayList: string): void {
+  getSchemaSlug(schema: SchemaItem): string {
+    return schema.slugPlayList ?? '';
+  }
+
+  /* =========================================================
+     NOMBRE
+  ========================================================= */
+
+  getSchemaName(schema: SchemaItem): string {
+    return schema.name?.trim() || 'Esquema sin nombre';
+  }
+
+  /* =========================================================
+     TIPO
+  ========================================================= */
+
+  getSchemaType(schema: SchemaItem): string {
+    if (this.isUserSchema(schema)) {
+      return schema.type === 'misa' ? 'Misa' : 'Personalizado';
+    }
+
+    return 'Esquema';
+  }
+
+  /* =========================================================
+     PERSONALIZADO
+  ========================================================= */
+
+  isUserSchema(schema: SchemaItem): schema is CustomSchema {
+    return 'isCustom' in schema && schema.isCustom === true;
+  }
+
+  /* =========================================================
+     NORMAL
+  ========================================================= */
+
+  isNormalSchema(schema: SchemaItem): schema is NormalSchema {
+    return !this.isUserSchema(schema);
+  }
+
+  /* =========================================================
+     CANTOS
+  ========================================================= */
+
+  getSongs(schema: SchemaItem): SchemaSong[] {
+    return Array.isArray(schema.songs) ? schema.songs : [];
+  }
+
+  getSongCount(schema: SchemaItem): number {
+    return this.getSongs(schema).length;
+  }
+
+  /* =========================================================
+     MOSTRAR / OCULTAR
+  ========================================================= */
+
+  toggleSongs(slugPlayList: string, event?: Event): void {
+    event?.stopPropagation();
+
+    if (!slugPlayList) {
+      return;
+    }
+
     const current = new Set(this.expandedSchemas());
 
     if (current.has(slugPlayList)) {
@@ -158,38 +281,34 @@ export class List implements OnInit {
     this.expandedSchemas.set(current);
   }
 
-  /*
-   * ============================================================
-   * SABER SI ESTÁ EXPANDIDO
-   * ============================================================
-   */
-
   isSongsExpanded(slugPlayList: string): boolean {
     return this.expandedSchemas().has(slugPlayList);
   }
 
-  /*
-   * ============================================================
-   * GENERAR PDF
-   * ============================================================
-   */
+  /* =========================================================
+     PDF
+  ========================================================= */
 
-  async generateSchemaPdf(schema: Schema): Promise<void> {
-    if (!schema?.slugPlayList) {
+  async generateSchemaPdf(schema: SchemaItem, event?: Event): Promise<void> {
+    event?.stopPropagation();
+
+    if (!this.isNormalSchema(schema)) {
+      return;
+    }
+
+    const slug = this.getSchemaSlug(schema);
+
+    if (!slug) {
       console.warn('El esquema no tiene slugPlayList.');
 
       return;
     }
 
-    /*
-     * Evitar generar PDF y Word
-     * simultáneamente.
-     */
     if (this.generatingPdf() || this.generatingWord()) {
       return;
     }
 
-    this.generatingPdf.set(schema.slugPlayList);
+    this.generatingPdf.set(slug);
 
     try {
       await this.schemaPdfService.generateSchemaPdf(schema);
@@ -200,28 +319,30 @@ export class List implements OnInit {
     }
   }
 
-  /*
-   * ============================================================
-   * GENERAR WORD
-   * ============================================================
-   */
+  /* =========================================================
+     WORD
+  ========================================================= */
 
-  async generateSchemaWord(schema: Schema): Promise<void> {
-    if (!schema?.slugPlayList) {
+  async generateSchemaWord(schema: SchemaItem, event?: Event): Promise<void> {
+    event?.stopPropagation();
+
+    if (!this.isNormalSchema(schema)) {
+      return;
+    }
+
+    const slug = this.getSchemaSlug(schema);
+
+    if (!slug) {
       console.warn('El esquema no tiene slugPlayList.');
 
       return;
     }
 
-    /*
-     * Evitar generar PDF y Word
-     * simultáneamente.
-     */
     if (this.generatingPdf() || this.generatingWord()) {
       return;
     }
 
-    this.generatingWord.set(schema.slugPlayList);
+    this.generatingWord.set(slug);
 
     try {
       await this.schemaWordService.generateSchemaWord(schema);
@@ -232,18 +353,18 @@ export class List implements OnInit {
     }
   }
 
-  /*
-   * ============================================================
-   * AUTORES
-   * ============================================================
-   */
+  /* =========================================================
+     AUTORES
+  ========================================================= */
 
   getAuthors(song: SchemaSong): string {
-    return (
-      song.authors
-        ?.map((author) => author.name)
-        .filter((name) => !!name)
-        .join(', ') || ''
-    );
+    if (!Array.isArray(song.authors)) {
+      return '';
+    }
+
+    return song.authors
+      .map((author) => author?.name ?? '')
+      .filter((name) => !!name)
+      .join(', ');
   }
 }

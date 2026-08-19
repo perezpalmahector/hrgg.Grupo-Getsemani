@@ -49,6 +49,12 @@ export const routes: Routes = [
               import('./features/songs/pages/schemas/pages/list/list').then((m) => m.List),
           },
 
+          {
+            path: 'createschema',
+            loadComponent: () =>
+              import('./features/songs/pages/schemas/pages/create/create').then((m) => m.Create),
+          },
+
           // -------------------------------------------------
           // DETALLE DEL ESQUEMA
           // /esquemas/:slug

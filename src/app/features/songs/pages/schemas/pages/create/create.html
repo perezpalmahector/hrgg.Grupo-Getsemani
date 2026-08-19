@@ -1,0 +1,249 @@
+<div class="create-page">
+  <!-- =========================================
+       HEADER
+  ========================================== -->
+
+  <header class="create-header">
+    <div class="section-label">
+      <span></span>
+
+      <p>ESQUEMA</p>
+
+      <span></span>
+    </div>
+
+    <h1>Crear esquema</h1>
+
+    <div class="ornament">
+      <span></span>
+      <span>✦</span>
+      <span></span>
+    </div>
+  </header>
+
+  <!-- =========================================
+       FORMULARIO
+  ========================================== -->
+
+  <section class="schema-form">
+    <div class="form-group">
+      <label for="schema-name"> Nombre del esquema </label>
+
+      <input
+        id="schema-name"
+        type="text"
+        [value]="name()"
+        (input)="onNameInput($event)"
+        placeholder="Ej. Misa del domingo"
+        autocomplete="off"
+      />
+    </div>
+  </section>
+
+  <!-- =========================================
+       MENSAJES
+  ========================================== -->
+
+  @if (errorMessage()) {
+    <div class="message error">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  @if (successMessage()) {
+    <div class="message success">
+      {{ successMessage() }}
+    </div>
+  }
+
+  <!-- =========================================
+       SELECTOR DE CANTOS
+  ========================================== -->
+
+  <section class="songs-selector">
+    <div class="selector-header">
+      <div>
+        <span class="small-label"> CANTOS </span>
+
+        <h2>Seleccionar cantos</h2>
+      </div>
+
+      <div class="song-counter">
+        {{ filteredSongs().length }}
+
+        <span>cantos</span>
+      </div>
+    </div>
+
+    <!-- BUSCADOR -->
+
+    <div class="search-box">
+      <input
+        type="search"
+        [value]="search()"
+        (input)="onSearchInput($event)"
+        placeholder="Buscar canto por nombre..."
+        autocomplete="off"
+      />
+    </div>
+
+    <!-- CANTOS DISPONIBLES -->
+
+    @if (search().trim()) {
+      <div class="available-songs">
+        @if (loading()) {
+          <div class="empty-songs">
+            <strong>Cargando cantos...</strong>
+          </div>
+        } @else if (filteredSongs().length === 0) {
+          <div class="empty-songs">
+            <strong> No se encontraron cantos </strong>
+
+            <p>Intenta con otro nombre.</p>
+          </div>
+        } @else {
+          @for (song of filteredSongs(); track trackSong($index, song)) {
+            <article class="available-song" [class.selected]="isSelected(song)">
+              <div class="song-info">
+                <strong>
+                  {{ song.name }}
+                </strong>
+
+                @if (getCategories(song).length > 0) {
+                  <div class="song-categories">
+                    @for (category of getCategories(song); track trackCategory($index, category)) {
+                      <span class="song-category">
+                        {{ category.name }}
+                      </span>
+                    }
+                  </div>
+                }
+              </div>
+
+              @if (isSelected(song)) {
+                <button type="button" class="added-button" disabled>Agregado</button>
+              } @else {
+                <button type="button" class="add-button" (click)="addSong(song)">Agregar</button>
+              }
+            </article>
+          }
+        }
+      </div>
+    }
+  </section>
+
+  <!-- =========================================
+       CANTOS SELECCIONADOS
+  ========================================== -->
+
+  <section class="selected-section">
+    <div class="selected-header">
+      <div>
+        <span class="small-label"> ORDEN </span>
+
+        <h2>Cantos seleccionados</h2>
+      </div>
+
+      <div class="selected-count">
+        {{ selectedCount() }}
+      </div>
+    </div>
+
+    @if (selectedSongs().length === 0) {
+      <div class="no-selected">
+        <div class="empty-icon">♪</div>
+
+        <h3>No hay cantos seleccionados</h3>
+
+        <p>Agrega cantos desde el buscador superior.</p>
+      </div>
+    } @else {
+      <div class="selected-songs">
+        @for (song of selectedSongs(); track trackSong($index, song); let i = $index) {
+          <article class="selected-song">
+            <div class="order">
+              {{ i + 1 }}
+            </div>
+
+            <div class="selected-song-info">
+              <strong>
+                {{ song.name }}
+              </strong>
+
+              @if (getCategories(song).length > 0) {
+                <div class="song-categories">
+                  @for (category of getCategories(song); track trackCategory($index, category)) {
+                    <span class="song-category">
+                      {{ category.name }}
+                    </span>
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="song-actions">
+              <button type="button" title="Subir" [disabled]="i === 0" (click)="moveUp(i)">
+                ↑
+              </button>
+
+              <button
+                type="button"
+                title="Bajar"
+                [disabled]="i === selectedSongs().length - 1"
+                (click)="moveDown(i)"
+              >
+                ↓
+              </button>
+
+              <button type="button" class="remove" title="Quitar" (click)="removeSong(song)">
+                ×
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+
+      @if (showLiturgicalWarning() && missingLiturgicalCategories().length > 0) {
+        <div class="liturgical-warning">
+          <div class="warning-icon">!</div>
+
+          <div class="warning-content">
+            <strong> Revisión del esquema de misa </strong>
+
+            <p>
+              Se detectaron varias categorías litúrgicas. Como referencia, todavía no aparecen
+              cantos de:
+            </p>
+
+            <div class="warning-categories">
+              @for (category of missingLiturgicalCategories(); track category) {
+                <span class="warning-category">
+                  {{ category }}
+                </span>
+              }
+            </div>
+
+            <small>
+              Es solo una advertencia. Puedes guardar el esquema aunque alguna de estas categorías
+              no esté incluida.
+            </small>
+          </div>
+        </div>
+      }
+    }
+  </section>
+
+  <!-- =========================================
+       ACCIONES
+  ========================================== -->
+
+  <div class="actions">
+    <button type="button" class="cancel-button" [disabled]="saving()" (click)="cancel()">
+      Cancelar
+    </button>
+
+    <button type="button" class="save-button" [disabled]="saving()" (click)="save()">
+      {{ saving() ? 'Guardando...' : 'Guardar esquema' }}
+    </button>
+  </div>
+</div>
