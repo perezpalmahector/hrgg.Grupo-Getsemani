@@ -51,7 +51,7 @@ export class SchemaPdfService {
 
   /*
    * ============================================================
-   * MÉTODO PÚBLICO
+   * MÉTODO PÚBLICO GENERAR
    * ============================================================
    */
   async generateSchemaPdf(schema: Schema): Promise<void> {
