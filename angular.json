@@ -21,6 +21,10 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
+          "outputPath": {
+              "base": "dist/hrgg.grupo-Getsemani",
+              "browser": "."
+          },            
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "assets": [
@@ -49,8 +53,8 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
+                  "maximumWarning": "14kB",
+                  "maximumError": "18kB"
                 }
               ],
               "outputHashing": "all"

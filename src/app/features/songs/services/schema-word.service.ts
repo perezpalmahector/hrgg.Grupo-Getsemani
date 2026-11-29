@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import {
   AlignmentType,
   BorderStyle,
+  ColumnBreak,
   Document,
   Footer,
   Header,
@@ -72,15 +73,10 @@ export class SchemaWordService {
    * ============================================================
    *
    * NO CAMBIAR ESTE NOMBRE.
-   *
-   * list.ts llama:
-   *
-   * this.schemaWordService.generateSchemaWord(schema)
    */
   async generateSchemaWord(schema: Schema): Promise<void> {
     if (!schema?.songs?.length) {
       console.warn('El esquema no contiene cantos.');
-
       return;
     }
 
@@ -96,8 +92,7 @@ export class SchemaWordService {
       );
 
       /**
-       * Mantener exactamente el orden
-       * del esquema.
+       * Mantener exactamente el orden del esquema.
        */
       const songs: DetailSong[] = [];
 
@@ -159,109 +154,171 @@ export class SchemaWordService {
    * ============================================================
    * CREAR DOCUMENTO
    * ============================================================
+   *
+   * CARTA HORIZONTAL:
+   *
+   * 11" x 8.5"
+   *
+   * MÁRGENES:
+   *
+   * Arriba:     1"
+   * Abajo:      1"
+   * Izquierda:  1.25"
+   * Derecha:    1.25"
+   *
+   * ============================================================
+   *
+   * DISTRIBUCIÓN
+   * ============================================================
+   *
+   * 1 CANTO:
+   *
+   *   Canto 1 → columna 1
+   *
+   * 2 CANTOS:
+   *
+   *   Canto 1 → columna 1
+   *   Canto 2 → columna 2
+   *
+   *   Si el canto 2 necesita más espacio:
+   *
+   *   Canto 2 → columna 2 → columna 3
+   *
+   * 3 CANTOS:
+   *
+   *   Canto 1 → columna 1
+   *   Canto 2 → columna 2
+   *   Canto 2 puede continuar → columna 3
+   *   Canto 3 continúa después del canto 2.
+   *
+   * IMPORTANTE:
+   *
+   * NO se coloca ColumnBreak antes del canto 3.
+   *
+   * Esto permite que el canto 2 utilice
+   * el espacio restante de la tercera columna.
+   *
+   * ============================================================
+   *
+   * MÁS DE 3 CANTOS:
+   *
+   * Flujo normal:
+   *
+   * columna 1 → columna 2 → columna 3 → página siguiente.
    */
   private createDocument(
     schema: Schema,
     songs: DetailSong[],
     logoBuffer: ArrayBuffer | null,
   ): Document {
-    const children: Paragraph[] = [];
-
-    /**
-     * ========================================================
-     * CANTOS
-     * ========================================================
-     *
-     * NO dividimos un canto manualmente en 3.
-     *
-     * Word recibe todo el contenido en orden.
-     *
-     * Las tres columnas hacen automáticamente:
-     *
-     * columna 1
-     * ↓
-     * columna 2
-     * ↓
-     * columna 3
-     * ↓
-     * página siguiente
-     */
-    for (let songIndex = 0; songIndex < songs.length; songIndex++) {
-      const song = songs[songIndex];
-
-      /**
-       * Número consecutivo del canto.
-       *
-       * songIndex empieza en 0,
-       * por eso sumamos 1.
-       */
-      const songNumber = songIndex + 1;
-
-      /**
-       * ======================================================
-       * TÍTULO DEL CANTO
-       * ======================================================
-       *
-       * Ahora aparece:
-       *
-       * 1. Nombre del canto
-       * 2. Nombre del siguiente canto
-       * 3. ...
-       */
-      children.push(this.createSongTitle(songNumber, song.name));
-
-      /**
-       * ======================================================
-       * LÍNEAS DEL CANTO
-       * ======================================================
-       */
-
-      const lines = this.getSongLines(song);
-
-      for (const line of lines) {
-        children.push(this.createLineParagraph(line));
-      }
-
-      /**
-       * ======================================================
-       * SEPARACIÓN ENTRE CANTOS
-       * ======================================================
-       */
-
-      children.push(
-        new Paragraph({
-          spacing: {
-            before: 0,
-            after: 90,
-          },
-
-          children: [],
-        }),
-      );
-    }
-
-    /**
-     * ========================================================
-     * HEADER
-     * ========================================================
-     */
-
     const header = this.createHeader(schema.name, logoBuffer);
-
-    /**
-     * ========================================================
-     * FOOTER
-     * ========================================================
-     */
 
     const footer = this.createFooter();
 
     /**
      * ========================================================
-     * DOCUMENTO
+     * CREAR CONTENIDO
      * ========================================================
      */
 
+    const children: Paragraph[] = [];
+
+    /**
+     * ========================================================
+     * CASO 1-3 CANTOS
+     * ========================================================
+     *
+     * Usamos tres columnas reales de Word.
+     *
+     * Solo hacemos salto de columna después
+     * del primer canto.
+     *
+     * NO hacemos salto antes del tercero.
+     */
+    if (songs.length <= 3) {
+      for (let songIndex = 0; songIndex < songs.length; songIndex++) {
+        const song = songs[songIndex];
+
+        const songNumber = songIndex + 1;
+
+        /**
+         * ======================================================
+         * CANTO 1
+         * ======================================================
+         *
+         * Termina donde corresponda.
+         *
+         * Después pasamos a columna 2.
+         */
+        if (songIndex === 1) {
+          children.push(this.createColumnBreak());
+        }
+
+        /**
+         * ======================================================
+         * TÍTULO
+         * ======================================================
+         */
+
+        children.push(this.createSongTitle(songNumber, song.name));
+
+        /**
+         * ======================================================
+         * LÍNEAS
+         * ======================================================
+         */
+
+        const lines = this.getSongLines(song);
+
+        for (const line of lines) {
+          children.push(this.createLineParagraph(line));
+        }
+      }
+    } else {
+      /**
+       * ========================================================
+       * MÁS DE 3 CANTOS
+       * ========================================================
+       *
+       * SIN ColumnBreak.
+       *
+       * Todo fluye naturalmente.
+       */
+
+      for (let songIndex = 0; songIndex < songs.length; songIndex++) {
+        const song = songs[songIndex];
+
+        const songNumber = songIndex + 1;
+
+        /**
+         * Título.
+         */
+        children.push(this.createSongTitle(songNumber, song.name));
+
+        /**
+         * Líneas.
+         */
+        const lines = this.getSongLines(song);
+
+        for (const line of lines) {
+          children.push(this.createLineParagraph(line));
+        }
+      }
+    }
+
+    /**
+     * ========================================================
+     * DOCUMENTO
+     * ========================================================
+     *
+     * El ancho y alto están definidos directamente
+     * para carta horizontal.
+     *
+     * NO se utiliza una propiedad orientation.
+     *
+     * Esto evita el error que apareció anteriormente
+     * con Orientation.
+     */
     return new Document({
       sections: [
         {
@@ -272,6 +329,15 @@ export class SchemaWordService {
              * ==================================================
              * CARTA HORIZONTAL
              * ==================================================
+             *
+             * 11" x 8.5"
+             *
+             * Word usa twips:
+             *
+             * 1440 = 1"
+             *
+             * 15840 = 11"
+             * 12240 = 8.5"
              */
             page: {
               size: {
@@ -279,24 +345,50 @@ export class SchemaWordService {
                 height: 12240,
               },
 
+              /**
+               * =================================================
+               * MÁRGENES
+               * =================================================
+               *
+               * 1" arriba.
+               * 1" abajo.
+               * 1.25" izquierda.
+               * 1.25" derecha.
+               */
               margin: {
-                top: 620,
-                bottom: 650,
-                left: 720,
-                right: 720,
-                header: 260,
-                footer: 300,
+                top: 1440,
+                bottom: 1440,
+                left: 1800,
+                right: 1800,
+
+                /**
+                 * Distancia del encabezado
+                 * al borde superior.
+                 *
+                 * Esto NO aumenta el espacio
+                 * entre el header y el texto.
+                 */
+                header: 360,
+
+                /**
+                 * Distancia del pie.
+                 */
+                footer: 360,
               },
             },
 
             /**
              * ==================================================
-             * 3 COLUMNAS
+             * TRES COLUMNAS REALES
              * ==================================================
+             *
+             * Separación mínima.
+             *
+             * 120 twips ≈ 0.083".
              */
             column: {
               count: 3,
-              space: 360,
+              space: 120,
             },
           },
 
@@ -316,16 +408,75 @@ export class SchemaWordService {
 
   /**
    * ============================================================
+   * SALTO DE COLUMNA
+   * ============================================================
+   *
+   * Se utiliza únicamente para colocar
+   * el segundo canto en la segunda columna.
+   *
+   * NO se utiliza antes del tercer canto.
+   */
+  private createColumnBreak(): Paragraph {
+    return new Paragraph({
+      spacing: {
+        before: 0,
+        after: 0,
+        line: 240,
+        lineRule: 'auto',
+      },
+
+      children: [new ColumnBreak()],
+    });
+  }
+
+  /**
+   * ============================================================
    * HEADER
    * ============================================================
    *
-   * Logo a la izquierda.
+   * IMPORTANTE:
    *
-   * Nombre centrado.
+   * El header termina directamente en la línea dorada.
    *
-   * Línea dorada debajo.
+   * NO existe:
+   *
+   * Paragraph vacío
+   *
+   * después de la línea.
+   *
+   * Así evitamos el espacio artificial
+   * que estaba apareciendo entre:
+   *
+   * línea dorada
+   * ↓
+   * primer canto
    */
   private createHeader(schemaName: string, logoBuffer: ArrayBuffer | null): Header {
+    /**
+     * ========================================================
+     * ANCHO
+     * ========================================================
+     *
+     * Área útil:
+     *
+     * 11"
+     * - 1.25"
+     * - 1.25"
+     * = 8.5"
+     *
+     * 8.5" = 12240 twips.
+     */
+    const headerWidth = 12240;
+
+    /**
+     * Distribución del header.
+     */
+    const logoWidth = 1500;
+    const titleWidth = 9240;
+    const rightWidth = 1500;
+
+    const noBorders = this.getNoBorders();
+
     /**
      * ========================================================
      * LOGO
@@ -334,7 +485,7 @@ export class SchemaWordService {
 
     const logoCell = new TableCell({
       width: {
-        size: 1800,
+        size: logoWidth,
         type: WidthType.DXA,
       },
 
@@ -345,31 +496,7 @@ export class SchemaWordService {
         right: 0,
       },
 
-      borders: {
-        top: {
-          style: BorderStyle.NONE,
-          size: 0,
-          color: 'FFFFFF',
-        },
-
-        bottom: {
-          style: BorderStyle.NONE,
-          size: 0,
-          color: 'FFFFFF',
-        },
-
-        left: {
-          style: BorderStyle.NONE,
-          size: 0,
-          color: 'FFFFFF',
-        },
-
-        right: {
-          style: BorderStyle.NONE,
-          size: 0,
-          color: 'FFFFFF',
-        },
-      },
+      borders: noBorders,
 
       children: [
         new Paragraph({
@@ -378,7 +505,12 @@ export class SchemaWordService {
           spacing: {
             before: 0,
             after: 0,
+
+            /**
+             * Interlineado sencillo.
+             */
             line: 200,
+            lineRule: 'auto',
           },
 
           children: logoBuffer
@@ -401,13 +533,13 @@ export class SchemaWordService {
 
     /**
      * ========================================================
-     * TÍTULO
+     * TÍTULO HEADER
      * ========================================================
      */
 
     const titleCell = new TableCell({
       width: {
-        size: 10800,
+        size: titleWidth,
         type: WidthType.DXA,
       },
 
@@ -418,31 +550,7 @@ export class SchemaWordService {
         right: 0,
       },
 
-      borders: {
-        top: {
-          style: BorderStyle.NONE,
-          size: 0,
-          color: 'FFFFFF',
-        },
-
-        bottom: {
-          style: BorderStyle.NONE,
-          size: 0,
-          color: 'FFFFFF',
-        },
-
-        left: {
-          style: BorderStyle.NONE,
-          size: 0,
-          color: 'FFFFFF',
-        },
-
-        right: {
-          style: BorderStyle.NONE,
-          size: 0,
-          color: 'FFFFFF',
-        },
-      },
+      borders: noBorders,
 
       children: [
         new Paragraph({
@@ -451,7 +559,8 @@ export class SchemaWordService {
           spacing: {
             before: 0,
             after: 0,
-            line: 220,
+            line: 200,
+            lineRule: 'auto',
           },
 
           children: [
@@ -475,13 +584,13 @@ export class SchemaWordService {
 
     /**
      * ========================================================
-     * CELDA DERECHA VACÍA
+     * CELDA DERECHA
      * ========================================================
      */
 
     const emptyCell = new TableCell({
       width: {
-        size: 1800,
+        size: rightWidth,
         type: WidthType.DXA,
       },
 
@@ -492,37 +601,15 @@ export class SchemaWordService {
         right: 0,
       },
 
-      borders: {
-        top: {
-          style: BorderStyle.NONE,
-          size: 0,
-          color: 'FFFFFF',
-        },
-
-        bottom: {
-          style: BorderStyle.NONE,
-          size: 0,
-          color: 'FFFFFF',
-        },
-
-        left: {
-          style: BorderStyle.NONE,
-          size: 0,
-          color: 'FFFFFF',
-        },
-
-        right: {
-          style: BorderStyle.NONE,
-          size: 0,
-          color: 'FFFFFF',
-        },
-      },
+      borders: noBorders,
 
       children: [
         new Paragraph({
           spacing: {
             before: 0,
             after: 0,
+            line: 200,
+            lineRule: 'auto',
           },
 
           children: [],
@@ -538,36 +625,14 @@ export class SchemaWordService {
 
     const headerTable = new Table({
       width: {
-        size: 14400,
+        size: headerWidth,
         type: WidthType.DXA,
       },
 
-      columnWidths: [1800, 10800, 1800],
+      columnWidths: [logoWidth, titleWidth, rightWidth],
 
       borders: {
-        top: {
-          style: BorderStyle.NONE,
-          size: 0,
-          color: 'FFFFFF',
-        },
-
-        bottom: {
-          style: BorderStyle.NONE,
-          size: 0,
-          color: 'FFFFFF',
-        },
-
-        left: {
-          style: BorderStyle.NONE,
-          size: 0,
-          color: 'FFFFFF',
-        },
-
-        right: {
-          style: BorderStyle.NONE,
-          size: 0,
-          color: 'FFFFFF',
-        },
+        ...noBorders,
 
         insideHorizontal: {
           style: BorderStyle.NONE,
@@ -591,15 +656,21 @@ export class SchemaWordService {
 
     /**
      * ========================================================
-     * LÍNEA DIVISORIA DORADA
+     * LÍNEA DORADA
      * ========================================================
+     *
+     * IMPORTANTE:
+     *
+     * No agregamos ningún Paragraph después.
+     *
+     * Esta línea es el último elemento del header.
      */
-
     const divider = new Paragraph({
       spacing: {
-        before: 35,
+        before: 0,
         after: 0,
         line: 1,
+        lineRule: 'auto',
       },
 
       border: {
@@ -607,7 +678,7 @@ export class SchemaWordService {
           color: 'B8892E',
           size: 8,
           style: BorderStyle.SINGLE,
-          space: 1,
+          space: 0,
         },
       },
 
@@ -624,24 +695,16 @@ export class SchemaWordService {
      * ========================================================
      * HEADER FINAL
      * ========================================================
+     *
+     * Solo existen dos elementos:
+     *
+     * 1. Tabla.
+     * 2. Línea dorada.
+     *
+     * NO existe párrafo vacío.
      */
-
     return new Header({
-      children: [
-        headerTable,
-
-        divider,
-
-        new Paragraph({
-          spacing: {
-            before: 0,
-            after: 0,
-            line: 1,
-          },
-
-          children: [],
-        }),
-      ],
+      children: [headerTable, divider],
     });
   }
 
@@ -649,10 +712,6 @@ export class SchemaWordService {
    * ============================================================
    * FOOTER
    * ============================================================
-   *
-   * SOLO número de página.
-   *
-   * No aparece "PAGE".
    */
   private createFooter(): Footer {
     return new Footer({
@@ -663,6 +722,8 @@ export class SchemaWordService {
           spacing: {
             before: 0,
             after: 0,
+            line: 240,
+            lineRule: 'auto',
           },
 
           children: [
@@ -688,26 +749,27 @@ export class SchemaWordService {
    * TÍTULO DEL CANTO
    * ============================================================
    *
-   * Ahora recibe:
+   * Cascadia Mono.
    *
-   * número + nombre
+   * 8 pt.
    *
-   * Ejemplo:
+   * Interlineado sencillo.
    *
-   * 1. Reina de los Cielos
+   * Sin espacio antes.
+   *
+   * Sin espacio después.
+   *
+   * NO keepNext.
+   *
+   * NO keepLines.
    */
   private createSongTitle(number: number, name: string): Paragraph {
     return new Paragraph({
-      /**
-       * Mantener título junto con
-       * la primera línea siempre que sea posible.
-       */
-      keepNext: true,
-
       spacing: {
-        before: 100,
-        after: 55,
-        line: 250,
+        before: 0,
+        after: 0,
+        line: 240,
+        lineRule: 'auto',
       },
 
       children: [
@@ -715,10 +777,13 @@ export class SchemaWordService {
           text: `${number}. ${name || ''}`,
 
           font: {
-            name: 'Courier New',
+            name: 'Cascadia Mono',
           },
 
-          size: 17,
+          /**
+           * 16 half-points = 8 pt.
+           */
+          size: 16,
 
           bold: true,
 
@@ -732,15 +797,26 @@ export class SchemaWordService {
    * ============================================================
    * LÍNEA DEL CANTO
    * ============================================================
+   *
+   * Cascadia Mono.
+   *
+   * 8 pt.
+   *
+   * Interlineado sencillo.
+   *
+   * Sin espacio antes/después.
+   *
+   * No keepNext.
+   *
+   * No keepLines.
    */
   private createLineParagraph(line: Line): Paragraph {
     let color = '222222';
-
     let bold = false;
 
     switch (line.type) {
       /**
-       * Armonía / acordes.
+       * H = armonía / acordes.
        */
       case 'H':
         color = 'B8892E';
@@ -748,7 +824,7 @@ export class SchemaWordService {
         break;
 
       /**
-       * Melodía.
+       * M = melodía.
        */
       case 'M':
         color = '888888';
@@ -756,7 +832,7 @@ export class SchemaWordService {
         break;
 
       /**
-       * Letra.
+       * L = letra.
        */
       case 'L':
         color = '222222';
@@ -770,38 +846,30 @@ export class SchemaWordService {
     }
 
     return new Paragraph({
-      /**
-       * No dividir físicamente una línea.
-       */
-      keepLines: true,
-
       spacing: {
         before: 0,
+        after: 0,
 
         /**
-         * Más espacio entre renglones
-         * para evitar que se encimen.
+         * 240 twips = interlineado sencillo.
          */
-        after: 75,
+        line: 240,
 
-        line: 270,
+        lineRule: 'auto',
       },
 
       children: [
         new TextRun({
           text: line.text ?? '',
 
-          /**
-           * Fuente monoespaciada.
-           *
-           * Mantiene espacios y posiciones
-           * de acordes.
-           */
           font: {
-            name: 'Courier New',
+            name: 'Cascadia Mono',
           },
 
-          size: 14,
+          /**
+           * 8 pt.
+           */
+          size: 16,
 
           bold,
 
@@ -825,6 +893,39 @@ export class SchemaWordService {
       .slice()
       .sort((a, b) => a.order - b.order)
       .flatMap((section) => (section.lines ?? []).slice().sort((a, b) => a.order - b.order));
+  }
+
+  /**
+   * ============================================================
+   * BORDES INVISIBLES
+   * ============================================================
+   */
+  private getNoBorders() {
+    return {
+      top: {
+        style: BorderStyle.NONE,
+        size: 0,
+        color: 'FFFFFF',
+      },
+
+      bottom: {
+        style: BorderStyle.NONE,
+        size: 0,
+        color: 'FFFFFF',
+      },
+
+      left: {
+        style: BorderStyle.NONE,
+        size: 0,
+        color: 'FFFFFF',
+      },
+
+      right: {
+        style: BorderStyle.NONE,
+        size: 0,
+        color: 'FFFFFF',
+      },
+    };
   }
 
   /**

@@ -8,6 +8,9 @@ import {
   CustomSchemaService,
 } from '../../../../services/custom-schema.service';
 
+import { SchemaPdfService } from '../../../../services/schema-pdf.service';
+import { SchemaWordService } from '../../../../services/schema-word.service';
+
 interface Author {
   name: string;
 }
@@ -43,29 +46,21 @@ interface Song {
 })
 export class Create implements OnInit {
   name = signal('');
-
   search = signal('');
-
   songs = signal<Song[]>([]);
-
   selectedSongs = signal<Song[]>([]);
 
   loading = signal(false);
-
   saving = signal(false);
 
-  errorMessage = signal('');
+  generatingPdf = signal(false);
+  generatingWord = signal(false);
 
+  errorMessage = signal('');
   successMessage = signal('');
 
-  /**
-   * Indica si estamos creando o modificando.
-   */
   isEditMode = signal(false);
 
-  /**
-   * ID del esquema que se está modificando.
-   */
   private editId = '';
 
   liturgicalCategories = [
@@ -142,6 +137,8 @@ export class Create implements OnInit {
     private readonly router: Router,
     private readonly route: ActivatedRoute,
     private readonly customSchemaService: CustomSchemaService,
+    private readonly schemaPdfService: SchemaPdfService,
+    private readonly schemaWordService: SchemaWordService,
   ) {}
 
   ngOnInit(): void {
@@ -159,11 +156,6 @@ export class Create implements OnInit {
         this.songs.set(availableSongs);
         this.loading.set(false);
 
-        /*
-         * IMPORTANTE:
-         * Primero cargamos el catálogo de cantos.
-         * Después cargamos el esquema si estamos editando.
-         */
         this.loadEditSchema(availableSongs);
       },
 
@@ -178,9 +170,6 @@ export class Create implements OnInit {
     });
   }
 
-  /**
-   * Detecta ?edit=ID y carga el esquema guardado.
-   */
   private loadEditSchema(availableSongs: Song[]): void {
     const editId = this.route.snapshot.queryParamMap.get('edit');
 
@@ -202,18 +191,8 @@ export class Create implements OnInit {
       return;
     }
 
-    /*
-     * Cargar nombre.
-     */
     this.name.set(schema.name);
 
-    /*
-     * Reconstruir la selección utilizando
-     * el catálogo completo de cantos.
-     *
-     * Se respeta exactamente el orden guardado
-     * en schema.songs.
-     */
     const restoredSongs: Song[] = [];
 
     const orderedSchemaSongs = [...schema.songs].sort((a, b) => a.order - b.order);
@@ -227,10 +206,6 @@ export class Create implements OnInit {
       if (song) {
         restoredSongs.push(song);
       } else {
-        /*
-         * Si un canto ya no existe en el catálogo,
-         * no rompemos la edición completa.
-         */
         console.warn(`No se encontró el canto del esquema: ${schemaSong.slug}`);
       }
     }
@@ -240,13 +215,11 @@ export class Create implements OnInit {
 
   onNameInput(event: Event): void {
     const input = event.target as HTMLInputElement;
-
     this.name.set(input.value);
   }
 
   onSearchInput(event: Event): void {
     const input = event.target as HTMLInputElement;
-
     this.search.set(input.value);
   }
 
@@ -271,7 +244,6 @@ export class Create implements OnInit {
     }
 
     this.selectedSongs.update((songs) => [...songs, song]);
-
     this.search.set('');
   }
 
@@ -355,13 +327,6 @@ export class Create implements OnInit {
       })),
     }));
 
-    /*
-     * ==========================================
-     * MODIFICAR
-     * ==========================================
-     *
-     * Conservamos el mismo ID y slug del esquema.
-     */
     if (this.isEditMode()) {
       const existingSchema = this.customSchemaService.getById(this.editId);
 
@@ -381,7 +346,6 @@ export class Create implements OnInit {
         this.customSchemaService.update(updatedSchema);
 
         this.successMessage.set('Esquema modificado correctamente.');
-
         this.saving.set(false);
 
         setTimeout(() => {
@@ -396,12 +360,6 @@ export class Create implements OnInit {
 
       return;
     }
-
-    /*
-     * ==========================================
-     * CREAR NUEVO
-     * ==========================================
-     */
 
     const slug = this.createSlug(schemaName);
 
@@ -418,7 +376,6 @@ export class Create implements OnInit {
       this.customSchemaService.add(schema);
 
       this.successMessage.set('Esquema guardado correctamente.');
-
       this.saving.set(false);
 
       setTimeout(() => {
@@ -428,9 +385,116 @@ export class Create implements OnInit {
       console.error('Error guardando el esquema:', error);
 
       this.saving.set(false);
-
       this.errorMessage.set('No fue posible guardar el esquema.');
     }
+  }
+
+  /**
+   * Genera el PDF utilizando exactamente el servicio
+   * que ya existe en el proyecto.
+   */
+  async generatePdf(): Promise<void> {
+    if (this.generatingPdf() || this.generatingWord() || this.saving()) {
+      return;
+    }
+
+    const schema = this.buildExportSchema();
+
+    if (!schema) {
+      return;
+    }
+
+    this.errorMessage.set('');
+    this.successMessage.set('');
+    this.generatingPdf.set(true);
+
+    try {
+      await this.schemaPdfService.generateSchemaPdf(schema);
+    } catch (error: unknown) {
+      console.error('Error generando PDF del esquema:', error);
+
+      this.errorMessage.set('No fue posible generar el PDF del esquema.');
+    } finally {
+      this.generatingPdf.set(false);
+    }
+  }
+
+  /**
+   * Genera Word utilizando el servicio existente.
+   *
+   * Se conserva la llamada al método público
+   * generateSchemaWord(schema).
+   */
+  async generateWord(): Promise<void> {
+    if (this.generatingWord() || this.generatingPdf() || this.saving()) {
+      return;
+    }
+
+    const schema = this.buildExportSchema();
+
+    if (!schema) {
+      return;
+    }
+
+    this.errorMessage.set('');
+    this.successMessage.set('');
+    this.generatingWord.set(true);
+
+    try {
+      await this.schemaWordService.generateSchemaWord(schema);
+    } catch (error: unknown) {
+      console.error('Error generando Word del esquema:', error);
+
+      this.errorMessage.set('No fue posible generar el documento Word del esquema.');
+    } finally {
+      this.generatingWord.set(false);
+    }
+  }
+
+  /**
+   * Construye un esquema temporal para exportación.
+   *
+   * IMPORTANTE:
+   * No guarda nada en caché ni modifica el esquema.
+   */
+  private buildExportSchema(): {
+    playId: number;
+    slugPlayList: string;
+    name: string;
+    songs: {
+      id: number;
+      slug: string;
+      name: string;
+      authors?: {
+        name: string;
+      }[];
+    }[];
+  } | null {
+    const schemaName = this.name().trim();
+
+    if (!schemaName) {
+      this.errorMessage.set('Escribe un nombre para el esquema.');
+      return null;
+    }
+
+    if (!this.selectedSongs().length) {
+      this.errorMessage.set('Selecciona al menos un canto antes de generar el archivo.');
+      return null;
+    }
+
+    return {
+      playId: 0,
+      slugPlayList: this.createSlug(schemaName),
+      name: schemaName,
+      songs: this.selectedSongs().map((song) => ({
+        id: song.id,
+        slug: song.slug,
+        name: song.name,
+        authors: song.authors?.map((author) => ({
+          name: author.name,
+        })),
+      })),
+    };
   }
 
   private createSlug(name: string): string {

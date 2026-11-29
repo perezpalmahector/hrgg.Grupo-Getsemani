@@ -1,14 +1,8 @@
 <div class="create-page">
-  <!-- =========================================
-       HEADER
-  ========================================== -->
-
   <header class="create-header">
     <div class="section-label">
       <span></span>
-
       <p>ESQUEMA</p>
-
       <span></span>
     </div>
 
@@ -23,10 +17,6 @@
     </div>
   </header>
 
-  <!-- =========================================
-       FORMULARIO
-  ========================================== -->
-
   <section class="schema-form">
     <div class="form-group">
       <label for="schema-name"> Nombre del esquema </label>
@@ -40,11 +30,20 @@
         autocomplete="off"
       />
     </div>
-  </section>
 
-  <!-- =========================================
-       MENSAJES
-  ========================================== -->
+    <div class="cache-notice">
+      <span class="cache-icon">⌁</span>
+
+      <div>
+        <strong>Esquema personalizado</strong>
+
+        <p>
+          Los esquemas personalizados se guardan en la caché del navegador. Si eliminas este
+          esquema, también se eliminará de la caché.
+        </p>
+      </div>
+    </div>
+  </section>
 
   @if (errorMessage()) {
     <div class="message error">
@@ -58,26 +57,18 @@
     </div>
   }
 
-  <!-- =========================================
-       SELECTOR DE CANTOS
-  ========================================== -->
-
   <section class="songs-selector">
     <div class="selector-header">
       <div>
-        <span class="small-label"> CANTOS </span>
-
+        <span class="small-label">CANTOS</span>
         <h2>Seleccionar cantos</h2>
       </div>
 
       <div class="song-counter">
         {{ filteredSongs().length }}
-
         <span>cantos</span>
       </div>
     </div>
-
-    <!-- BUSCADOR -->
 
     <div class="search-box">
       <input
@@ -89,8 +80,6 @@
       />
     </div>
 
-    <!-- CANTOS DISPONIBLES -->
-
     @if (search().trim()) {
       <div class="available-songs">
         @if (loading()) {
@@ -99,8 +88,7 @@
           </div>
         } @else if (filteredSongs().length === 0) {
           <div class="empty-songs">
-            <strong> No se encontraron cantos </strong>
-
+            <strong>No se encontraron cantos</strong>
             <p>Intenta con otro nombre.</p>
           </div>
         } @else {
@@ -134,15 +122,10 @@
     }
   </section>
 
-  <!-- =========================================
-       CANTOS SELECCIONADOS
-  ========================================== -->
-
   <section class="selected-section">
     <div class="selected-header">
       <div>
-        <span class="small-label"> ORDEN </span>
-
+        <span class="small-label">ORDEN</span>
         <h2>Cantos seleccionados</h2>
       </div>
 
@@ -235,16 +218,24 @@
     }
   </section>
 
-  <!-- =========================================
-       ACCIONES
-  ========================================== -->
+  <!-- ACCIONES PRINCIPALES -->
 
   <div class="actions">
-    <button type="button" class="cancel-button" [disabled]="saving()" (click)="cancel()">
+    <button
+      type="button"
+      class="cancel-button"
+      [disabled]="saving() || generatingPdf() || generatingWord()"
+      (click)="cancel()"
+    >
       Cancelar
     </button>
 
-    <button type="button" class="save-button" [disabled]="saving()" (click)="save()">
+    <button
+      type="button"
+      class="save-button"
+      [disabled]="saving() || generatingPdf() || generatingWord()"
+      (click)="save()"
+    >
       {{
         saving()
           ? isEditMode()
@@ -256,4 +247,67 @@
       }}
     </button>
   </div>
+
+  <!-- EXPORTACIONES -->
+
+  <section class="export-section">
+    <div class="export-header">
+      <div>
+        <span class="small-label">DOCUMENTOS</span>
+
+        <h2>Exportar esquema</h2>
+
+        <p>Puedes generar los documentos directamente con los cantos actualmente seleccionados.</p>
+      </div>
+    </div>
+
+    <div class="export-buttons">
+      <button
+        type="button"
+        class="export-button pdf-button"
+        [disabled]="
+          saving() ||
+          generatingPdf() ||
+          generatingWord() ||
+          !name().trim() ||
+          selectedSongs().length === 0
+        "
+        (click)="generatePdf()"
+      >
+        @if (generatingPdf()) {
+          <span class="export-spinner"></span>
+          <span>Generando PDF...</span>
+        } @else {
+          <span class="file-icon">PDF</span>
+          <span>Generar PDF</span>
+        }
+      </button>
+
+      <button
+        type="button"
+        class="export-button word-button"
+        [disabled]="
+          saving() ||
+          generatingPdf() ||
+          generatingWord() ||
+          !name().trim() ||
+          selectedSongs().length === 0
+        "
+        (click)="generateWord()"
+      >
+        @if (generatingWord()) {
+          <span class="export-spinner"></span>
+          <span>Generando Word...</span>
+        } @else {
+          <span class="file-icon">W</span>
+          <span>Generar Word</span>
+        }
+      </button>
+    </div>
+
+    <div class="export-note">
+      <span>✦</span>
+      <p>Los archivos se generan con el nombre y el orden de cantos seleccionados actualmente.</p>
+    </div>
+  </section>
 </div>

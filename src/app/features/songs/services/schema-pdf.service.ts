@@ -47,16 +47,12 @@ interface Schema {
 export class SchemaPdfService {
   private readonly logoPath = '/assets/images/logo-getsemani.png';
 
+  constructor(private readonly http: HttpClient) {}
+
   /*
    * ============================================================
    * MÉTODO PÚBLICO
    * ============================================================
-   *
-   * NO cambiar este nombre.
-   *
-   * list.ts llama:
-   *
-   * await this.schemaPdfService.generateSchemaPdf(schema);
    */
   async generateSchemaPdf(schema: Schema): Promise<void> {
     if (!schema?.songs?.length) {
@@ -65,12 +61,6 @@ export class SchemaPdfService {
     }
 
     try {
-      /*
-       * ========================================================
-       * CARGAR DETALLE DE LOS CANTOS
-       * ========================================================
-       */
-
       const detailSongs = await firstValueFrom(
         this.http.get<DetailSong[]>('/assets/data/list-songs-detail.json'),
       );
@@ -78,10 +68,7 @@ export class SchemaPdfService {
       const songs: DetailSong[] = [];
 
       /*
-       * IMPORTANTE:
-       *
-       * Conservamos exactamente el orden
-       * definido por el esquema.
+       * Mantener exactamente el orden del esquema.
        */
       for (const schemaSong of schema.songs) {
         const detailSong = detailSongs.find((song) => song.slug === schemaSong.slug);
@@ -105,8 +92,6 @@ export class SchemaPdfService {
     }
   }
 
-  constructor(private readonly http: HttpClient) {}
-
   /*
    * ============================================================
    * CONSTRUIR PDF
@@ -125,29 +110,31 @@ export class SchemaPdfService {
 
     /*
      * ============================================================
-     * DIMENSIONES
+     * MÁRGENES
      * ============================================================
      */
 
-    const marginLeft = 10;
-    const marginRight = 10;
-    const marginTop = 9;
-    const marginBottom = 9;
+    const marginLeft = 9;
+    const marginRight = 9;
 
-    const headerHeight = 18;
-    const footerHeight = 8;
+    const marginTop = 8;
+    const marginBottom = 7;
 
-    const contentTop = marginTop + headerHeight + 4;
+    const headerHeight = 14;
+    const footerHeight = 5;
+
+    const contentTop = marginTop + headerHeight + 2;
 
     const contentBottom = pageHeight - marginBottom - footerHeight;
 
     /*
      * ============================================================
-     * 3 COLUMNAS
+     * COLUMNAS
      * ============================================================
+     *
+     * Separación muy pequeña entre columnas.
      */
-
-    const columnGap = 7;
+    const columnGap = 3;
 
     const availableWidth = pageWidth - marginLeft - marginRight - columnGap * 2;
 
@@ -155,9 +142,7 @@ export class SchemaPdfService {
 
     const columnX = [
       marginLeft,
-
       marginLeft + columnWidth + columnGap,
-
       marginLeft + (columnWidth + columnGap) * 2,
     ];
 
@@ -167,7 +152,10 @@ export class SchemaPdfService {
      * ============================================================
      */
 
-    const lineHeight = 3.25;
+    const lineHeight = 3.05;
+
+    const titleFontSize = 8.8;
+    const titleLineHeight = 3.3;
 
     /*
      * ============================================================
@@ -179,16 +167,15 @@ export class SchemaPdfService {
 
     /*
      * ============================================================
-     * POSICIÓN ACTUAL
+     * POSICIÓN
      * ============================================================
      */
 
     let currentColumn = 0;
-
     let currentY = contentTop;
 
     /*
-     * Header inicial.
+     * Header.
      */
     this.drawHeader(pdf, schema.name, logoData);
 
@@ -203,82 +190,51 @@ export class SchemaPdfService {
 
       const lines = this.getSongLines(song);
 
-      /*
-       * ==========================================================
-       * NÚMERO CONSECUTIVO DEL CANTO
-       * ==========================================================
-       *
-       * El número se genera según el orden real
-       * en que los cantos serán escritos en el PDF.
-       *
-       * Ejemplo:
-       *
-       * 1. Canto
-       * 2. Canto
-       * 3. Canto
-       */
       const songNumber = songIndex + 1;
 
       /*
-       * ==========================================================
+       * ----------------------------------------------------------
        * PREPARAR TÍTULO
-       * ==========================================================
-       *
-       * Ahora el título incluye el número consecutivo.
+       * ----------------------------------------------------------
        */
+
       pdf.setFont('times', 'bold');
-      pdf.setFontSize(9.5);
+      pdf.setFontSize(titleFontSize);
 
       const numberedTitle = `${songNumber}. ${song.name}`;
 
       const titleLines = this.splitTextByWidth(pdf, numberedTitle, columnWidth);
 
       /*
-       * ==========================================================
-       * RESERVAR ESPACIO MÍNIMO PARA EL CANTO
-       * ==========================================================
+       * ----------------------------------------------------------
+       * CALCULAR ALTURA REAL DEL CANTO
+       * ----------------------------------------------------------
        *
-       * Queremos evitar que un canto comience
-       * al final de una columna sin suficiente
-       * espacio para mostrar su inicio.
+       * Primero calculamos cuánto ocupa realmente el canto.
        *
-       * Reservamos:
-       *
-       * título
-       * +
-       * separación
-       * +
-       * hasta 3 líneas del contenido.
+       * Esto permite decidir si cabe completo en la columna.
        */
-
-      const previewLines = Math.min(3, lines.length);
-
-      const titleLineHeight = 3.5;
-
-      const titleHeight = titleLines.length * titleLineHeight;
-
-      const titleGap = 1;
-
-      const previewHeight = previewLines * lineHeight;
-
-      const songStartRequiredHeight = titleHeight + titleGap + previewHeight + 3;
+      const songHeight = this.calculateSongHeight(
+        pdf,
+        titleLines,
+        lines,
+        columnWidth,
+        titleLineHeight,
+        lineHeight,
+      );
 
       /*
-       * ==========================================================
-       * ¿CABE EL INICIO DEL CANTO?
-       * ==========================================================
+       * ----------------------------------------------------------
+       * SI NO CABE COMPLETO, CAMBIAR DE COLUMNA
+       * ----------------------------------------------------------
        *
-       * Si no cabe:
-       *
-       * TODO el canto pasa a la siguiente columna.
+       * Esto evita dejar un canto partido innecesariamente.
        */
-      if (currentY + songStartRequiredHeight > contentBottom) {
+      if (currentY !== contentTop && currentY + songHeight > contentBottom) {
         const moved = this.moveToNextColumnOrPage(
           pdf,
           currentColumn,
-          currentY,
           contentTop,
-          contentBottom,
           columnX,
           schema.name,
           logoData,
@@ -289,28 +245,31 @@ export class SchemaPdfService {
       }
 
       /*
-       * ==========================================================
-       * TÍTULO DEL CANTO
-       * ==========================================================
+       * ----------------------------------------------------------
+       * SI EL CANTO ES MÁS ALTO QUE UNA COLUMNA
+       * ----------------------------------------------------------
+       *
+       * En ese caso no tiene sentido moverlo continuamente.
+       * Se permite que continúe normalmente.
+       */
+      const songX = columnX[currentColumn];
+
+      /*
+       * ----------------------------------------------------------
+       * TÍTULO
+       * ----------------------------------------------------------
        */
 
       pdf.setFont('times', 'bold');
-
-      pdf.setFontSize(9.5);
-
+      pdf.setFontSize(titleFontSize);
       pdf.setTextColor(23, 38, 58);
 
       for (const titleLine of titleLines) {
-        /*
-         * Protección adicional.
-         */
         if (currentY + titleLineHeight > contentBottom) {
           const moved = this.moveToNextColumnOrPage(
             pdf,
             currentColumn,
-            currentY,
             contentTop,
-            contentBottom,
             columnX,
             schema.name,
             logoData,
@@ -320,55 +279,43 @@ export class SchemaPdfService {
           currentY = moved.y;
         }
 
-        pdf.text(titleLine, columnX[currentColumn], currentY);
+        /*
+         * Protección contra valores inválidos.
+         */
+        if (typeof titleLine === 'string' && titleLine.length > 0) {
+          pdf.text(titleLine, columnX[currentColumn], currentY);
+        }
 
         currentY += titleLineHeight;
       }
 
       /*
-       * Separación entre título y contenido.
+       * Una separación mínima entre título y primera línea.
        */
-      currentY += titleGap;
+      currentY += 0.5;
 
       /*
-       * ==========================================================
-       * TEXTO DEL CANTO
-       * ==========================================================
+       * ----------------------------------------------------------
+       * CONTENIDO
+       * ----------------------------------------------------------
        */
 
       for (const line of lines) {
-        /*
-         * ========================================================
-         * CONFIGURAR FUENTE
-         * ========================================================
-         */
-
         this.configureLineStyle(pdf, line);
-
-        /*
-         * ========================================================
-         * DIVIDIR RESPETANDO ESPACIOS
-         * ========================================================
-         */
 
         const chunks = this.splitPreservingSpaces(pdf, line.text ?? '', columnWidth);
 
         const requiredHeight = chunks.length * lineHeight;
 
         /*
-         * ========================================================
-         * COMPROBAR ESPACIO
-         * ========================================================
-         *
-         * La línea completa se mantiene junta.
+         * Si la línea completa no cabe,
+         * pasar a la siguiente columna.
          */
-        if (currentY + requiredHeight > contentBottom) {
+        if (currentY + requiredHeight > contentBottom && currentY > contentTop) {
           const moved = this.moveToNextColumnOrPage(
             pdf,
             currentColumn,
-            currentY,
             contentTop,
-            contentBottom,
             columnX,
             schema.name,
             logoData,
@@ -378,41 +325,29 @@ export class SchemaPdfService {
           currentY = moved.y;
         }
 
-        /*
-         * ========================================================
-         * DIBUJAR
-         * ========================================================
-         */
-
         const usedLines = this.drawLine(pdf, line, columnX[currentColumn], currentY, columnWidth);
 
-        /*
-         * Avanzar exactamente el espacio
-         * utilizado.
-         */
         currentY += usedLines * lineHeight;
       }
 
       /*
-       * ==========================================================
+       * ----------------------------------------------------------
        * SEPARACIÓN ENTRE CANTOS
-       * ==========================================================
+       * ----------------------------------------------------------
+       *
+       * Muy pequeña.
        */
-
-      currentY += 3;
+      currentY += 1.5;
 
       /*
-       * Si estamos prácticamente al final,
-       * el siguiente canto comenzará en la
-       * siguiente columna.
+       * Si estamos casi al final,
+       * preparar la siguiente columna.
        */
-      if (currentY > contentBottom - 3) {
+      if (currentY > contentBottom - 1) {
         const moved = this.moveToNextColumnOrPage(
           pdf,
           currentColumn,
-          currentY,
           contentTop,
-          contentBottom,
           columnX,
           schema.name,
           logoData,
@@ -450,15 +385,57 @@ export class SchemaPdfService {
 
   /*
    * ============================================================
-   * CAMBIAR DE COLUMNA O DE PÁGINA
+   * CALCULAR ALTURA DEL CANTO
+   * ============================================================
+   */
+  private calculateSongHeight(
+    pdf: jsPDF,
+    titleLines: string[],
+    lines: Line[],
+    columnWidth: number,
+    titleLineHeight: number,
+    lineHeight: number,
+  ): number {
+    let height = 0;
+
+    /*
+     * Título.
+     */
+    height += titleLines.length * titleLineHeight;
+
+    /*
+     * Separación título/contenido.
+     */
+    height += 0.5;
+
+    /*
+     * Líneas del canto.
+     */
+    for (const line of lines) {
+      this.configureLineStyle(pdf, line);
+
+      const chunks = this.splitPreservingSpaces(pdf, line.text ?? '', columnWidth);
+
+      height += chunks.length * lineHeight;
+    }
+
+    /*
+     * Separación entre cantos.
+     */
+    height += 1.5;
+
+    return height;
+  }
+
+  /*
+   * ============================================================
+   * CAMBIAR DE COLUMNA / PÁGINA
    * ============================================================
    */
   private moveToNextColumnOrPage(
     pdf: jsPDF,
     currentColumn: number,
-    currentY: number,
     contentTop: number,
-    contentBottom: number,
     columnX: number[],
     schemaName: string,
     logoData: string | null,
@@ -497,37 +474,36 @@ export class SchemaPdfService {
   private drawHeader(pdf: jsPDF, schemaName: string, logoData: string | null): void {
     const pageWidth = pdf.internal.pageSize.getWidth();
 
-    const marginLeft = 10;
-    const marginRight = 10;
+    const marginLeft = 9;
+    const marginRight = 9;
 
     /*
      * Logo.
      */
     if (logoData) {
-      pdf.addImage(logoData, 'PNG', marginLeft, 5, 30, 12, undefined, 'FAST');
+      pdf.addImage(logoData, 'PNG', marginLeft, 4, 25, 10, undefined, 'FAST');
     }
 
     /*
      * Nombre del esquema.
      */
     pdf.setFont('times', 'normal');
-
-    pdf.setFontSize(16);
-
+    pdf.setFontSize(15);
     pdf.setTextColor(23, 38, 58);
 
-    pdf.text(schemaName, pageWidth / 2, 13, {
-      align: 'center',
-    });
+    if (schemaName) {
+      pdf.text(String(schemaName), pageWidth / 2, 11, {
+        align: 'center',
+      });
+    }
 
     /*
      * Línea dorada.
      */
     pdf.setDrawColor(184, 137, 46);
+    pdf.setLineWidth(0.3);
 
-    pdf.setLineWidth(0.35);
-
-    pdf.line(marginLeft, 20, pageWidth - marginRight, 20);
+    pdf.line(marginLeft, 17, pageWidth - marginRight, 17);
   }
 
   /*
@@ -543,29 +519,18 @@ export class SchemaPdfService {
     marginRight: number,
     marginBottom: number,
   ): void {
-    /*
-     * Línea superior.
-     */
     pdf.setDrawColor(230, 225, 213);
-
-    pdf.setLineWidth(0.25);
+    pdf.setLineWidth(0.2);
 
     pdf.line(
-      10,
-      pageHeight - marginBottom - 4,
+      9,
+      pageHeight - marginBottom - 3,
       pageWidth - marginRight,
-      pageHeight - marginBottom - 4,
+      pageHeight - marginBottom - 3,
     );
 
-    /*
-     * SOLO número de página.
-     *
-     * Alineado a la derecha.
-     */
     pdf.setFont('helvetica', 'normal');
-
-    pdf.setFontSize(7);
-
+    pdf.setFontSize(6.5);
     pdf.setTextColor(128, 96, 32);
 
     pdf.text(String(page), pageWidth - marginRight, pageHeight - marginBottom, {
@@ -575,40 +540,25 @@ export class SchemaPdfService {
 
   /*
    * ============================================================
-   * CONFIGURAR ESTILO DE LÍNEA
+   * CONFIGURAR ESTILO
    * ============================================================
    */
   private configureLineStyle(pdf: jsPDF, line: Line): void {
     switch (line.type) {
-      /*
-       * H = armonía / acordes
-       */
       case 'H':
         pdf.setTextColor(184, 137, 46);
-
         pdf.setFont('courier', 'bold');
-
         break;
 
-      /*
-       * M = melodía
-       */
       case 'M':
         pdf.setTextColor(136, 136, 136);
-
         pdf.setFont('courier', 'normal');
-
         break;
 
-      /*
-       * L = letra
-       */
       case 'L':
       default:
         pdf.setTextColor(34, 34, 34);
-
         pdf.setFont('courier', 'normal');
-
         break;
     }
 
@@ -621,35 +571,51 @@ export class SchemaPdfService {
    * ============================================================
    */
   private drawLine(pdf: jsPDF, line: Line, x: number, y: number, columnWidth: number): number {
-    /*
-     * Configurar color y fuente.
-     */
     this.configureLineStyle(pdf, line);
 
-    /*
-     * Dividir respetando espacios.
-     */
-    const chunks = this.splitPreservingSpaces(pdf, line.text ?? '', columnWidth);
+    const text = typeof line.text === 'string' ? line.text : '';
 
-    const lineHeight = 3.25;
+    const chunks = this.splitPreservingSpaces(pdf, text, columnWidth);
 
-    /*
-     * Dibujar cada fragmento.
-     */
+    const lineHeight = 3.05;
+
     for (let i = 0; i < chunks.length; i++) {
-      pdf.text(chunks[i], x, y + i * lineHeight);
+      const chunk = chunks[i];
+
+      /*
+       * Protección contra el error:
+       *
+       * Invalid arguments passed to jsPDF.text
+       *
+       * Nunca enviar undefined/null.
+       */
+      if (
+        typeof chunk !== 'string' ||
+        typeof x !== 'number' ||
+        typeof y !== 'number' ||
+        !Number.isFinite(x) ||
+        !Number.isFinite(y)
+      ) {
+        continue;
+      }
+
+      /*
+       * jsPDF acepta string vacío, pero evitamos
+       * dibujarlo innecesariamente.
+       */
+      if (chunk.length === 0) {
+        continue;
+      }
+
+      pdf.text(chunk, x, y + i * lineHeight);
     }
 
-    /*
-     * Devolver exactamente cuántos
-     * renglones físicos utilizamos.
-     */
     return chunks.length;
   }
 
   /*
    * ============================================================
-   * OBTENER LÍNEAS DEL CANTO
+   * OBTENER LÍNEAS
    * ============================================================
    */
   private getSongLines(song: DetailSong): Line[] {
@@ -665,11 +631,28 @@ export class SchemaPdfService {
 
   /*
    * ============================================================
-   * DIVISIÓN RESPETANDO ESPACIOS
+   * DIVISIÓN CONSERVANDO ESPACIOS
    * ============================================================
+   *
+   * IMPORTANTE:
+   *
+   * No usamos trim().
+   * No usamos split(' ').
+   * No eliminamos espacios iniciales.
+   * No eliminamos espacios internos.
+   *
+   * El texto:
+   *
+   * "               C7 F  C  Dm  C"
+   *
+   * conserva exactamente esos espacios.
    */
   private splitPreservingSpaces(pdf: jsPDF, text: string, maxWidth: number): string[] {
-    if (!text) {
+    if (typeof text !== 'string') {
+      return [''];
+    }
+
+    if (text.length === 0) {
       return [''];
     }
 
@@ -680,6 +663,12 @@ export class SchemaPdfService {
     for (const char of text) {
       const candidate = current + char;
 
+      /*
+       * Solamente dividir cuando realmente
+       * excede el ancho.
+       *
+       * Los espacios forman parte del texto.
+       */
       if (current.length > 0 && this.getTextWidth(pdf, candidate) > maxWidth) {
         result.push(current);
 
@@ -717,7 +706,6 @@ export class SchemaPdfService {
 
       if (this.getTextWidth(pdf, candidate) <= maxWidth) {
         current = candidate;
-
         continue;
       }
 
@@ -726,8 +714,7 @@ export class SchemaPdfService {
       }
 
       /*
-       * Si una palabra sola es demasiado larga,
-       * también la dividimos.
+       * Palabra demasiado larga.
        */
       if (this.getTextWidth(pdf, word) > maxWidth) {
         const pieces = this.splitPreservingSpaces(pdf, word, maxWidth);
@@ -755,6 +742,10 @@ export class SchemaPdfService {
    * ============================================================
    */
   private getTextWidth(pdf: jsPDF, text: string): number {
+    if (typeof text !== 'string') {
+      return 0;
+    }
+
     return pdf.getTextWidth(text);
   }
 
