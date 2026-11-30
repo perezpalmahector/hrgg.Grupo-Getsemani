@@ -21,10 +21,7 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
-          "outputPath": {
-              "base": "dist/hrgg.grupo-Getsemani",
-              "browser": "."
-          },            
+            "outputPath": "dist/hrgg.grupo-Getsemani",
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "assets": [
